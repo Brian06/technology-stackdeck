@@ -1,0 +1,14 @@
+---
+import { SITE } from '../site.config';
+
+const repoUrl = `https://github.com/${SITE.githubUser}/${SITE.repo}`;
+---
+
+<footer class="border-t border-line">
+  <div
+    class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-4 py-7 font-mono text-[13px] text-muted sm:px-8"
+  >
+    <span>~/{SITE.repo} · built with Astro + Tailwind</span>
+    <a href={repoUrl} rel="noopener" class="hover:text-fg">github.com/{SITE.githubUser}/{SITE.repo}</a>
+  </div>
+</footer>

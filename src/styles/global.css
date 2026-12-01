@@ -1,1 +1,199 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------------ */
+/* Design tokens, one block per theme                                       */
+/* ------------------------------------------------------------------------ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0f12;
+  --bg-full: #0d0f12;
+  --surface: #15181d;
+  --surface-2: #1e222a;
+  --border: #2a2f38;
+  --fg: #e8eaed;
+  --muted: #a1a8b3;
+  --accent: #a3e635;
+  --accent-text: #a3e635;
+  --accent-ink: #0d0f12;
+  --term: #0a0c0f;
+  --prompt: #a3e635;
+  --shadow: none;
+  --glow: none;
+  --bar: #a3e635;
+  --r: 14px;
+  --rs: 8px;
+  --head: var(--font-space-grotesk);
+  --h1: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
+  --h2: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --bg-full: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #eceae3;
+  --border: #dedad0;
+  --fg: #16181c;
+  --muted: #555b65;
+  --accent: #2f5bea;
+  --accent-text: #2448c7;
+  --accent-ink: #ffffff;
+  --term: #16181c;
+  --prompt: #7ea2ff;
+  --shadow: 0 1px 2px rgb(22 24 28 / 0.06);
+  --bar: #2f5bea;
+}
+
+[data-theme='neon'] {
+  color-scheme: dark;
+  --bg: #07060f;
+  --bg-full:
+    linear-gradient(rgb(35 240 255 / 0.05) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgb(35 240 255 / 0.05) 1px, transparent 1px) 0 0 / 44px 44px, #07060f;
+  --surface: #110d24;
+  --surface-2: #1c1639;
+  --border: #3a2a6e;
+  --fg: #f3eeff;
+  --muted: #b6abdb;
+  --accent: #ff2e97;
+  --accent-text: #ff6cb8;
+  --accent-ink: #0a0714;
+  --term: #05040b;
+  --prompt: #23f0ff;
+  --shadow: 0 0 0 1px rgb(255 46 151 / 0.3), 0 0 28px rgb(255 46 151 / 0.16);
+  --glow: 0 0 18px rgb(255 46 151 / 0.6), 0 0 2px rgb(255 46 151 / 0.9);
+  --bar: linear-gradient(90deg, #23f0ff, #ff2e97);
+  --r: 10px;
+  --rs: 6px;
+  --head: var(--font-chakra-petch);
+  --h1: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  --h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.375rem);
+}
+
+/* Expose tokens to Tailwind utilities: bg-surface, text-muted, rounded-card… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-ink: var(--accent-ink);
+  --color-term: var(--term);
+  --color-term-fg: #e6e8eb;
+  --color-term-dim: #9ba3af;
+  --color-term-line: #2a2f38;
+  --color-prompt: var(--prompt);
+
+  --radius-card: var(--r);
+  --radius-chip: var(--rs);
+  --shadow-card: var(--shadow);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-head: var(--head);
+
+  --text-h1: var(--h1);
+  --text-h2: var(--h2);
+
+  --animate-rise: rise 0.45s ease-out both;
+  --animate-blink: blink 1s steps(1) infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@utility glow {
+  text-shadow: var(--glow);
+}
+
+@utility bg-bar {
+  background: var(--bar);
+}
+
+/* Card hover lift (design: .lift) */
+@utility lift {
+  transition: translate 0.18s ease;
+  &:hover {
+    translate: 0 -3px;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Base                                                                     */
+/* ------------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg-full);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--accent);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Cross-document view transitions: page changes feel like the SPA prototype, with no JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

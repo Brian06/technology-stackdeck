@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Terminal from '../components/Terminal.astro';
+---
+
+<Layout title="Page not found" description="This page doesn’t exist." noindex>
+  <section class="flex animate-rise flex-col items-start gap-6 pt-20">
+    <h1 class="glow font-head text-h2 font-bold">404: page not found</h1>
+    <Terminal dots class="w-full max-w-xl font-mono text-sm leading-[1.8]">
+      <div class="px-5 py-4.5">
+        <div><span class="text-prompt">❯</span> cd <span id="missing-path">this-page</span></div>
+        <div class="text-term-dim">cd: no such file or directory</div>
+      </div>
+    </Terminal>
+    <a href="/" class="lift inline-flex min-h-12 items-center rounded-card bg-accent px-5.5 font-semibold text-accent-ink">
+      Back home
+    </a>
+  </section>
+</Layout>
+
+<script>
+  const el = document.querySelector('#missing-path');
+  if (el) el.textContent = location.pathname;
+</script>

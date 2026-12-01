@@ -1,0 +1,48 @@
+---
+const THEMES = ['dark', 'light', 'neon'] as const;
+---
+
+<div role="group" aria-label="Theme" class="flex gap-1 rounded-card bg-surface-2 p-1" data-theme-switcher>
+  {
+    THEMES.map((theme) => (
+      <button
+        type="button"
+        data-theme-value={theme}
+        aria-pressed="false"
+        class="min-h-9 cursor-pointer rounded-chip px-3 font-mono text-[13px] font-semibold capitalize text-fg aria-pressed:bg-accent aria-pressed:text-accent-ink"
+      >
+        {theme}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  const KEY = 'dotstack:theme';
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-value]');
+
+  const sync = () => {
+    for (const btn of buttons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeValue === root.dataset.theme));
+    }
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.themeValue!;
+      root.dataset.theme = theme;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+      try {
+        localStorage.setItem(KEY, theme);
+      } catch {
+        /* storage unavailable */
+      }
+      sync();
+    });
+  }
+
+  sync();
+</script>

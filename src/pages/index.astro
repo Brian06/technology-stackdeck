@@ -1,11 +1,82 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Terminal from '../components/Terminal.astro';
+import { STACKS, STUDY, TECH, TOOLS } from '../data/stack';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const defaultDone = STUDY.filter((s) => s.done).length;
+
+const hubCards = [
+  { num: '01', href: '/technologies/', title: 'Technologies & skills', body: 'Search my favorite tools and agent skills, and see where each one fits best.', meta: `${TECH.length} items` },
+  { num: '02', href: '/stacks/', title: 'Project stacks', body: 'Three blueprints. Tick what you want, then copy a prompt or the install guide.', meta: `${STACKS.length} stacks` },
+  { num: '03', href: '/setup/', title: 'Terminal & dotfiles', body: 'My terminal, shell, fonts, CLI tools and config files.', meta: `${TOOLS.length} tools` },
+  { num: '04', href: '/study/', title: 'Study list', body: 'What I’m learning next, with progress.', meta: `${defaultDone}/${STUDY.length} done`, study: true },
+];
 ---
 
 <Layout>
-	<Welcome />
+  <section class="flex animate-rise flex-wrap items-center gap-12 pt-16 pb-14 sm:pt-20">
+    <div class="flex flex-[1_1_460px] flex-col gap-5">
+      <p class="font-mono text-[13px] font-semibold tracking-[.08em] text-accent-text">DOTFILES FOR MY WHOLE STACK</p>
+      <h1 class="glow font-head text-h1 leading-[1.1] font-bold tracking-[-.01em]">My favorite stack, ready to install.</h1>
+      <p class="max-w-[520px] text-lg text-muted">
+        The technologies and agent skills I reach for, the project blueprints I start from, and the terminal I live in.
+        Pick what you need, then copy an AI prompt or follow the manual guide.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="/stacks/"
+          class="lift inline-flex min-h-12 items-center rounded-card bg-accent px-5.5 font-semibold text-accent-ink shadow-card"
+        >
+          Build a stack
+        </a>
+        <a
+          href="/technologies/"
+          class="lift inline-flex min-h-12 items-center rounded-card border border-line px-5.5 font-semibold"
+        >
+          Browse technologies
+        </a>
+      </div>
+    </div>
+
+    <Terminal dots class="flex-[1_1_420px] font-mono text-sm leading-[1.8]" aria-label="Example terminal session">
+      <div class="px-5 py-4.5">
+        <div><span class="text-prompt">❯</span> dotstack init --stack seo-focus</div>
+        <div class="text-term-dim">✓ astro · tailwind · shadcn/ui · sitemap</div>
+        <div class="text-term-dim">✓ skills: seo, modern-web</div>
+        <div class="text-term-dim">✓ prompt copied to clipboard</div>
+        <div>
+          <span class="text-prompt">❯</span>
+          <span class="inline-block h-[18px] w-[9px] animate-blink bg-prompt align-[-3px]" aria-hidden="true"></span>
+        </div>
+      </div>
+    </Terminal>
+  </section>
+
+  <section aria-label="Sections" class="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4">
+    {
+      hubCards.map((card) => (
+        <a
+          href={card.href}
+          class="lift flex flex-col gap-2.5 rounded-card border border-line bg-surface p-5.5 shadow-card"
+        >
+          <span class="font-mono text-[13px] font-semibold text-accent-text">{card.num}</span>
+          <h2 class="font-head text-xl font-bold">{card.title}</h2>
+          <span class="text-sm text-muted">{card.body}</span>
+          <span class="mt-1.5 font-mono text-[13px] font-semibold text-accent-text">
+            <span data-study-meta={card.study ? STUDY.length : undefined}>{card.meta}</span> →
+          </span>
+        </a>
+      ))
+    }
+  </section>
 </Layout>
+
+<script>
+  import { readJSON, STUDY_KEY } from '../lib/storage';
+
+  const el = document.querySelector<HTMLElement>('[data-study-meta]');
+  const saved = readJSON<boolean[] | null>(STUDY_KEY, null);
+  if (el && saved) {
+    el.textContent = `${saved.filter(Boolean).length}/${el.dataset.studyMeta} done`;
+  }
+</script>

@@ -1,0 +1,183 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Terminal from '../components/Terminal.astro';
+import { SKILLS, STACKS } from '../data/stack';
+import { buildStackOutput, defaultSelection } from '../lib/stack-output';
+
+const first = STACKS[0]!;
+const initialOutput = buildStackOutput(first, defaultSelection(first), 'prompt');
+
+const description =
+  'Three project blueprints: Frontend SEO Focus (Astro), Frontend Full Dynamic (React + Vite) and SEO Dynamic (Next.js). Tick what you want, then copy an AI prompt or a manual install guide.';
+
+const checkboxRow = 'flex min-h-11 cursor-pointer items-center gap-3';
+const checkbox = 'size-[18px] shrink-0 cursor-pointer';
+---
+
+<Layout title="Project stacks" description={description}>
+  <section class="flex animate-rise flex-col gap-6 pt-14">
+    <PageHeader eyebrow="02 / PROJECT STACKS" title="Pick a blueprint, tick what you want" />
+
+    <fieldset>
+      <legend class="sr-only">Choose a blueprint</legend>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
+        {
+          STACKS.map((s, i) => (
+            <label class="flex cursor-pointer flex-col gap-1.5 rounded-card border border-line bg-surface px-5 py-4.5 has-checked:border-accent has-checked:bg-surface-2 has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current">
+              <input type="radio" name="stack" value={s.id} checked={i === 0} class="sr-only" />
+              <span class="font-head text-lg font-bold">{s.name}</span>
+              <span class="text-[13px] text-muted">{s.tagline}</span>
+              <span class="font-mono text-xs text-accent-text">
+                skills: {s.skills.map((x) => SKILLS[x.id].name.replace(' skill', '')).join(', ')}
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap gap-5">
+      <div class="flex-[1_1_340px] rounded-card border border-line bg-surface p-6 shadow-card">
+        {
+          STACKS.map((s, i) => (
+            <div data-stack-panel={s.id} hidden={i !== 0} class="flex flex-col gap-4.5">
+              <p class="text-sm text-muted">{s.goal}</p>
+              <fieldset class="flex flex-col">
+                <legend class="mb-1.5 font-mono text-xs font-semibold text-muted">TECHNOLOGIES</legend>
+                {s.tech.map((t) => (
+                  <label class={checkboxRow}>
+                    <input type="checkbox" data-tech={t.name} checked={t.on} class={checkbox} />
+                    <span class="flex-1">{t.name}</span>
+                    <span class="font-mono text-xs text-muted">{t.kind}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset class="flex flex-col border-t border-dashed border-line pt-3.5">
+                <legend class="float-left mb-1.5 w-full font-mono text-xs font-semibold text-accent-text">
+                  AGENT SKILLS
+                </legend>
+                {s.skills.map((sk) => (
+                  <label class={checkboxRow}>
+                    <input type="checkbox" data-skill={sk.id} checked={sk.on} class={checkbox} />
+                    <span class="flex-1">{SKILLS[sk.id].name}</span>
+                    <span class="font-mono text-xs text-muted">skill</span>
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+          ))
+        }
+      </div>
+
+      <Terminal class="flex-[999_1_520px]">
+        <Fragment slot="bar">
+          <div role="group" aria-label="Output format" class="flex gap-2">
+            <button
+              type="button"
+              data-mode="prompt"
+              aria-pressed="true"
+              class="min-h-10 cursor-pointer rounded-chip px-4 font-mono text-[13px] font-semibold aria-pressed:bg-term-line"
+            >
+              AI prompt
+            </button>
+            <button
+              type="button"
+              data-mode="guide"
+              aria-pressed="false"
+              class="min-h-10 cursor-pointer rounded-chip px-4 font-mono text-[13px] font-semibold aria-pressed:bg-term-line"
+            >
+              Manual guide
+            </button>
+          </div>
+          <span class="flex-1"></span>
+          <button
+            type="button"
+            id="copy-output"
+            class="min-h-10 cursor-pointer rounded-chip bg-accent px-4.5 font-mono text-[13px] font-semibold text-accent-ink"
+          >
+            Copy prompt
+          </button>
+          <span id="copy-status" class="sr-only" aria-live="polite"></span>
+        </Fragment>
+        <pre
+          id="stack-output"
+          tabindex="0"
+          aria-label="Generated output"
+          class="min-h-[440px] overflow-x-auto p-5.5 font-mono text-[13.5px] leading-[1.75] whitespace-pre-wrap">{initialOutput}</pre>
+      </Terminal>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { STACKS, type SkillId } from '../data/stack';
+  import { buildStackOutput, type OutputMode } from '../lib/stack-output';
+
+  const output = document.querySelector<HTMLPreElement>('#stack-output')!;
+  const copyBtn = document.querySelector<HTMLButtonElement>('#copy-output')!;
+  const copyStatus = document.querySelector<HTMLElement>('#copy-status')!;
+  const radios = document.querySelectorAll<HTMLInputElement>('input[name="stack"]');
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>('button[data-mode]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-stack-panel]');
+
+  let stackId = STACKS[0]!.id;
+  let mode: OutputMode = 'prompt';
+  let resetTimer: number | undefined;
+
+  const copyLabel = () => (mode === 'prompt' ? 'Copy prompt' : 'Copy guide');
+
+  function render() {
+    const stack = STACKS.find((s) => s.id === stackId)!;
+    const panel = document.querySelector<HTMLElement>(`[data-stack-panel="${stackId}"]`)!;
+    const checked = (attr: string) =>
+      [...panel.querySelectorAll<HTMLInputElement>(`input[${attr}]:checked`)].map((el) => el.getAttribute(attr)!);
+
+    output.textContent = buildStackOutput(
+      stack,
+      { tech: new Set(checked('data-tech')), skills: new Set(checked('data-skill') as SkillId[]) },
+      mode,
+    );
+    clearTimeout(resetTimer);
+    copyBtn.textContent = copyLabel();
+  }
+
+  for (const radio of radios) {
+    radio.addEventListener('change', () => {
+      stackId = radio.value;
+      for (const p of panels) p.hidden = p.dataset.stackPanel !== stackId;
+      render();
+    });
+  }
+
+  for (const btn of modeBtns) {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.mode as OutputMode;
+      for (const b of modeBtns) b.setAttribute('aria-pressed', String(b === btn));
+      render();
+    });
+  }
+
+  for (const panel of panels) panel.addEventListener('change', render);
+
+  copyBtn.addEventListener('click', async () => {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(output.textContent ?? '');
+    } catch {
+      ok = false;
+    }
+    copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+    copyStatus.textContent = ok ? 'Copied to clipboard' : 'Could not copy. Select the text and copy it manually.';
+    clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      copyBtn.textContent = copyLabel();
+      copyStatus.textContent = '';
+    }, 1600);
+  });
+
+  // Browsers may restore form state on back/forward; resync the output with it.
+  const restored = [...radios].find((r) => r.checked);
+  if (restored && restored.value !== stackId) restored.dispatchEvent(new Event('change'));
+  else render();
+</script>

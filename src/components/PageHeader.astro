@@ -1,0 +1,20 @@
+---
+interface Props {
+  /** e.g. "01 / TECHNOLOGIES & SKILLS" */
+  eyebrow: string;
+  title: string;
+  /** Optional one-line intro under the title */
+  lede?: string;
+}
+
+const { eyebrow, title, lede } = Astro.props;
+---
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="max-w-2xl">
+    <p class="mb-1.5 font-mono text-[13px] font-semibold text-accent-text">{eyebrow}</p>
+    <h1 class="glow font-head text-h2 leading-tight font-bold">{title}</h1>
+    {lede && <p class="mt-2 text-muted">{lede}</p>}
+  </div>
+  <slot />
+</div>

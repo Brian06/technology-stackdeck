@@ -1,46 +1,44 @@
-# Astro Starter Kit: Basics
+# ~/dotstack
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+My favorite stack, ready to install: technologies and agent skills, project blueprints with a copyable AI prompt or manual guide, my terminal setup, and a study list.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Built with **Astro 7**, **Tailwind CSS v4** and strict **TypeScript**. No UI framework: every page is static HTML, and the small interactive pieces are vanilla TS modules (a few KB per page).
 
-## 🚀 Project Structure
+## Commands
 
-Inside of your Astro project, you'll see the following folders and files:
+| Command          | Action                                     |
+| :--------------- | :----------------------------------------- |
+| `pnpm install`   | Install dependencies                       |
+| `pnpm dev`       | Dev server at `localhost:4321`             |
+| `pnpm check`     | Type-check `.astro` and `.ts` files        |
+| `pnpm build`     | Type-check, then build to `./dist/`        |
+| `pnpm preview`   | Preview the production build               |
+
+## Personalise it
+
+Every placeholder lives in **`src/site.config.ts`**: production URL, name, GitHub user, dotfiles URL, editor and skill repos. Set `url` before deploying, since canonical URLs, Open Graph tags, `robots.txt` and the sitemap all use it.
+
+Content (technologies, stacks, study list, tools, `.zshrc`) is typed data in **`src/data/stack.ts`**.
+
+## Structure
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── site.config.ts        # placeholders + nav
+├── data/stack.ts         # typed content
+├── lib/
+│   ├── stack-output.ts   # prompt/guide generator (shared by server + client)
+│   └── storage.ts        # safe localStorage helpers
+├── components/           # Header, ThemeSwitcher, Footer, PageHeader, Terminal
+├── layouts/Layout.astro  # <head>: SEO meta, OG/Twitter, JSON-LD, fonts, theme init
+├── styles/global.css     # theme tokens (dark / light / neon) → Tailwind @theme
+└── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Notes
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- **Themes:** `data-theme` on `<html>`, set by an inline script before first paint (no flash) and saved to localStorage. Defaults to the OS preference.
+- **SEO:** one route per section, each with its own title, description and canonical; sitemap; `robots.txt`; Open Graph image at `public/og.png`; JSON-LD (`WebSite`, plus `ItemList` and `BreadcrumbList` on /technologies).
+- **Performance:** fonts are self-hosted through the Astro Fonts API, latin subset only, with metric-matched fallbacks; above-the-fold fonts are preloaded. Page changes use cross-document View Transitions in CSS (no router JS). Links are prefetched on hover.
+- **Accessibility:** skip link, `aria-current` nav, `aria-pressed` toggles, a native radio group for stacks, live regions for search results and copy status, and a `prefers-reduced-motion` setting that turns animations off.
+- `astro check` requires TypeScript 6 (it doesn't support TS 7 yet), so `typescript` is pinned to `^6`.
