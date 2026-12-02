@@ -11,6 +11,9 @@ Built with **Astro 7**, **Tailwind CSS v4** and strict **TypeScript**. No UI fra
 | `pnpm install`   | Install dependencies                       |
 | `pnpm dev`       | Dev server at `localhost:4321`             |
 | `pnpm check`     | Type-check `.astro` and `.ts` files        |
+| `pnpm test`      | Run the unit tests once (Vitest)           |
+| `pnpm test:watch` | Run the unit tests in watch mode         |
+| `pnpm test:coverage` | Run the unit tests with coverage (fails below 80%) |
 | `pnpm build`     | Type-check, then build to `./dist/`        |
 | `pnpm preview`   | Preview the production build               |
 
@@ -34,6 +37,21 @@ src/
 ├── styles/global.css     # theme tokens (dark / light / neon) → Tailwind @theme
 └── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
 ```
+
+## Unit tests
+
+Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config (`vitest.config.ts`), so `.astro` components render with the Container API.
+
+- `stack-output.test.ts`: the AI prompt and install-guide generator
+- `storage.test.ts`: localStorage helpers, including blocked or missing storage
+- `stack-data.test.ts`: content integrity (unique names, valid skill ids, suit mapping)
+- `components.test.ts`: `Card` and `Header` rendering
+- `robots.test.ts`: the `robots.txt` endpoint
+- `pages.test.ts`: every page, the layout, page header and footer, rendered on the server
+
+Coverage counts every `.ts` and `.astro` file in `src/` and must stay at 80% or more. It measures server-rendered code only: the small client `<script>` blocks (filters, card flips, copy, theme switching) run in the browser and are left to end-to-end tests.
+
+CI (`.github/workflows/ci.yml`) runs `pnpm check` and `pnpm test:coverage` on every pull request and on pushes to `main`, posts a coverage table to the run summary, and uploads the HTML report as an artifact.
 
 ## Notes
 
