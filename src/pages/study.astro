@@ -3,63 +3,193 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { STUDY } from '../data/stack';
 
-const done = STUDY.filter((s) => s.done).length;
-const pct = Math.round((done / STUDY.length) * 100);
+const learned = STUDY.filter((s) => s.done).length;
 
 const description =
   'What I’m learning next: Astro server islands, React Server Components, Core Web Vitals, JSON-LD, Playwright, the View Transitions API and more.';
 ---
 
 <Layout title="Study list" description={description}>
-  <section class="flex animate-rise flex-col gap-6 pt-14">
-    <PageHeader eyebrow="04 / STUDY LIST" title="What I'm learning next">
-      <div class="flex flex-[0_1_320px] flex-col gap-2">
-        <span id="study-label" class="font-mono text-[13px] font-semibold text-muted">
-          {done} of {STUDY.length} done
-        </span>
-        <div
-          id="study-bar"
-          role="progressbar"
-          aria-labelledby="study-label"
-          aria-valuemin="0"
-          aria-valuemax={STUDY.length}
-          aria-valuenow={done}
-          class="h-3 overflow-hidden rounded-full bg-surface-2"
-        >
-          <div id="study-fill" class="bg-bar h-full transition-[width] duration-300" style={`width:${pct}%`}></div>
-        </div>
-      </div>
-    </PageHeader>
+  <PageHeader
+    title="Study list"
+    lede="Flashcards for what I’m learning next. Tick one off when it sticks; your progress stays in this browser."
+  >
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-[0_1_18rem]">
+      <label id="study-label" for="study-bar" class="font-bold">{learned} of {STUDY.length} learned</label>
+      <progress id="study-bar" max={STUDY.length} value={learned}></progress>
+    </div>
+  </PageHeader>
 
-    <ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-2.5">
-      {
-        STUDY.map((item) => (
-          <li>
-            <label class="group flex min-h-14 cursor-pointer items-center gap-3.5 rounded-card border border-line bg-surface px-4.5 shadow-card">
-              <input type="checkbox" data-study checked={item.done} class="size-[18px] shrink-0 cursor-pointer" />
-              <span class="flex-1 group-has-checked:text-muted group-has-checked:line-through">{item.topic}</span>
-              <span class="font-mono text-xs text-muted">{item.tag}</span>
-            </label>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <ul role="list" class="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(19rem,100%),1fr))] gap-5">
+    {
+      STUDY.map((item) => (
+        <li>
+          <label class="flashcard">
+            <input type="checkbox" data-study checked={item.done} class="check" />
+            <span class="topic display">{item.topic}</span>
+            <span class="col-start-1 row-start-2 text-sm text-ink-soft">{item.tag}</span>
+            <span class="stamp" aria-hidden="true">Learned</span>
+          </label>
+        </li>
+      ))
+    }
+  </ul>
 </Layout>
+
+<style>
+  /* Ruled index cards: a red header line, then faint blue rules */
+  .flashcard {
+    --rule: color-mix(in srgb, var(--trump) 22%, transparent);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    gap: 0.6rem 1rem;
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    padding: 3rem 1.25rem 1.1rem 1.5rem;
+    background:
+      linear-gradient(var(--suit-b), var(--suit-b)) 0 2.25rem / 100% 1.5px no-repeat,
+      repeating-linear-gradient(transparent 0 1.85rem, var(--rule) 1.85rem calc(1.85rem + 1px)) 0 2.3rem / 100% 100%
+        no-repeat,
+      var(--card);
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+  }
+
+  .flashcard:has(:focus-visible) {
+    outline: 2px solid var(--trump);
+    outline-offset: 3px;
+  }
+
+  .topic {
+    grid-column: 1;
+    font-size: 1.85rem;
+    line-height: 1.02;
+  }
+
+  .flashcard:has(:checked) .topic {
+    color: var(--ink-soft);
+  }
+
+  .check {
+    --check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+    position: absolute;
+    top: 0.55rem;
+    right: 0.75rem;
+    display: grid;
+    place-content: center;
+    width: 1.35rem;
+    aspect-ratio: 1;
+    margin: 0;
+    appearance: none;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .check::before {
+    content: '';
+    width: 0.85rem;
+    aspect-ratio: 1;
+    background: var(--trump-ink);
+    mask: var(--check) no-repeat center / contain;
+    scale: 0;
+  }
+
+  .check:checked {
+    border-color: var(--trump);
+    background: var(--trump);
+  }
+
+  .check:checked::before {
+    scale: 1;
+  }
+
+  .check:focus-visible {
+    outline: none;
+  }
+
+  @media (forced-colors: active) {
+    .check::before {
+      background: CanvasText;
+    }
+  }
+
+  /* The rubber stamp lands when a card is ticked */
+  .stamp {
+    position: absolute;
+    right: 1rem;
+    bottom: 1.1rem;
+    rotate: -9deg;
+    border: 2.5px solid var(--trump);
+    border-radius: 6px;
+    padding: 0.1rem 0.6rem;
+    color: var(--trump);
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    font-size: 1.4rem;
+    opacity: 0;
+    scale: 1.6;
+    pointer-events: none;
+  }
+
+  .flashcard:has(:checked) .stamp {
+    opacity: 0.9;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .check::before {
+      transition: scale 0.15s ease;
+    }
+
+    .stamp {
+      transition:
+        opacity 0.12s,
+        scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+  }
+
+  progress {
+    width: 100%;
+    height: 0.75rem;
+    appearance: none;
+    border: 0 solid;
+    border-radius: 999px;
+    overflow: clip;
+    background: var(--rail);
+  }
+
+  progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--trump);
+    border-radius: 999px;
+    transition: inline-size 0.3s;
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--trump);
+    border-radius: 999px;
+  }
+</style>
 
 <script>
   import { readJSON, writeJSON, STUDY_KEY } from '../lib/storage';
 
   const boxes = [...document.querySelectorAll<HTMLInputElement>('input[data-study]')];
   const label = document.querySelector<HTMLElement>('#study-label')!;
-  const bar = document.querySelector<HTMLElement>('#study-bar')!;
-  const fill = document.querySelector<HTMLElement>('#study-fill')!;
+  const bar = document.querySelector<HTMLProgressElement>('#study-bar')!;
 
   function update() {
-    const done = boxes.filter((b) => b.checked).length;
-    label.textContent = `${done} of ${boxes.length} done`;
-    bar.setAttribute('aria-valuenow', String(done));
-    fill.style.width = `${Math.round((done / boxes.length) * 100)}%`;
+    const learned = boxes.filter((b) => b.checked).length;
+    label.textContent = `${learned} of ${boxes.length} learned`;
+    bar.value = learned;
   }
 
   const saved = readJSON<boolean[] | null>(STUDY_KEY, null);

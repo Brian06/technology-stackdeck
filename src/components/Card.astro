@@ -1,0 +1,56 @@
+---
+import Suit from './Suit.astro';
+import { SKILLS, suitOf, type Tech } from '../data/stack';
+
+interface Props {
+  tech: Tech;
+  /** "full" shows everything; "face" is the big-pip version used in the hero fan */
+  variant?: 'full' | 'face';
+  class?: string;
+}
+
+const { tech, variant = 'full', class: className } = Astro.props;
+const suit = suitOf(tech.category);
+const suitLabel = tech.category === 'Skill' ? 'Agent skill' : tech.category;
+const name = tech.category === 'Skill' ? tech.name.replace(/ skill$/, '') : tech.name;
+---
+
+<article class:list={['pc', `pc-${variant}`, className]} data-suit={suit}>
+  <Suit suit={suit} class="pc-corner" />
+  <Suit suit={suit} class="pc-corner pc-corner-end" />
+  {variant === 'face' && <span class="pc-spine display suit-ink">{name}</span>}
+
+  {
+    variant === 'face' ? (
+      <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+        <Suit suit={suit} class="suit-ink w-[34%]" />
+        <h3 class="face-name display text-[clamp(1.4rem,1rem+1.2vw,2rem)]">{name}</h3>
+        <p class="face-name suit-ink text-sm font-bold">{suitLabel}</p>
+      </div>
+    ) : (
+      <div class="flex flex-1 flex-col gap-3 px-6 pt-10 pb-11">
+        <div>
+          <h2 class="display text-[2.15rem]">{name}</h2>
+          <p class="suit-ink mt-1.5 text-sm font-bold">{suitLabel}</p>
+        </div>
+        <p class="text-[0.95rem] leading-snug text-ink-soft">
+          <span class="font-bold text-ink">Best for</span> {tech.bestFor}
+        </p>
+        {tech.skills.length > 0 && (
+          <p class="text-sm text-ink-soft">
+            Pairs with{' '}
+            {tech.skills.map((id, i) => (
+              <>
+                <span class="font-bold text-trump">{SKILLS[id].name.replace(/ skill$/, '')}</span>
+                {i < tech.skills.length - 2 ? ', ' : i === tech.skills.length - 2 ? ' and ' : ''}
+              </>
+            ))}
+          </p>
+        )}
+        <code class="mt-auto border-t border-dashed border-edge pt-3 font-mono text-[0.78rem] leading-relaxed [overflow-wrap:anywhere]">
+          {tech.cmd}
+        </code>
+      </div>
+    )
+  }
+</article>

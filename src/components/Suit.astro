@@ -1,0 +1,28 @@
+---
+import type { Suit } from '../data/stack';
+
+interface Props {
+  suit: Suit;
+  class?: string;
+}
+
+const { suit, class: className } = Astro.props;
+
+/**
+ * One glyph per suit. Framework is the block everything sits on, styling is
+ * a drop of paint, state is a diamond, testing a warning triangle, tooling a
+ * plus, and agent skills (the trumps) a crown.
+ */
+const PATHS: Record<Suit, string> = {
+  framework: 'M4 4h16v16H4z',
+  styling: 'M12 2.5c3.8 5 6.5 8.4 6.5 11.9a6.5 6.5 0 0 1-13 0C5.5 10.9 8.2 7.5 12 2.5z',
+  state: 'M12 2 21.5 12 12 22 2.5 12z',
+  testing: 'M12 3 22.5 20.5h-21z',
+  tooling: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  skill: 'M2 7.5 7.5 11.5 12 3.5l4.5 8 5.5-4-2.3 12H4.3z',
+};
+---
+
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={className}>
+  <path d={PATHS[suit]}></path>
+</svg>

@@ -29,7 +29,7 @@ src/
 ├── lib/
 │   ├── stack-output.ts   # prompt/guide generator (shared by server + client)
 │   └── storage.ts        # safe localStorage helpers
-├── components/           # Header, ThemeSwitcher, Footer, PageHeader, Terminal
+├── components/           # Card, Suit, Header, ThemeSwitcher, Footer, PageHeader
 ├── layouts/Layout.astro  # <head>: SEO meta, OG/Twitter, JSON-LD, fonts, theme init
 ├── styles/global.css     # theme tokens (dark / light / neon) → Tailwind @theme
 └── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
@@ -37,6 +37,7 @@ src/
 
 ## Notes
 
+- **Design:** the stack is a deck of cards. Each category is a suit (glyphs in `Suit.astro`) and agent skills are the trumps. Stacks are hands where a face-down card is left out, and the study list is a set of flashcards. Type is Big Shoulders Display, Atkinson Hyperlegible Next and JetBrains Mono, with Tilt Neon for the neon theme.
 - **Themes:** `data-theme` on `<html>`, set by an inline script before first paint (no flash) and saved to localStorage. Defaults to the OS preference.
 - **SEO:** one route per section, each with its own title, description and canonical; sitemap; `robots.txt`; Open Graph image at `public/og.png`; JSON-LD (`WebSite`, plus `ItemList` and `BreadcrumbList` on /technologies).
 - **Performance:** fonts are self-hosted through the Astro Fonts API, latin subset only, with metric-matched fallbacks; above-the-fold fonts are preloaded. Page changes use cross-document View Transitions in CSS (no router JS). Links are prefetched on hover.

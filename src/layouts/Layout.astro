@@ -34,12 +34,12 @@ const structuredData = [
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Apply the saved theme before first paint to avoid a flash. -->
+    <!-- Apply the saved theme before first paint to avoid a flash. Without JS, CSS follows the OS. -->
     <script is:inline>
       (() => {
         let theme;
@@ -51,7 +51,7 @@ const structuredData = [
         }
         document.documentElement.dataset.theme = theme;
         // Browser UI colour follows the chosen theme (ThemeSwitcher updates it too).
-        const bg = { dark: '#0d0f12', light: '#f7f6f2', neon: '#07060f' }[theme];
+        const bg = { dark: '#0c231c', light: '#dfe5dc', neon: '#0b0420' }[theme];
         addEventListener('DOMContentLoaded', () =>
           document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg),
         );
@@ -68,7 +68,7 @@ const structuredData = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#0d0f12" />
+    <meta name="theme-color" content="#0c231c" />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
@@ -86,23 +86,23 @@ const structuredData = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- Self-hosted fonts. Only the fonts used above the fold are preloaded. -->
-    <Font cssVariable="--font-inter" preload={[{ weight: '400' }]} />
-    <Font cssVariable="--font-space-grotesk" preload={[{ weight: '700' }]} />
-    <Font cssVariable="--font-jetbrains-mono" preload={[{ weight: '600' }]} />
-    <Font cssVariable="--font-chakra-petch" />
+    <!-- Self-hosted fonts. Only the body face and the default display face are preloaded. -->
+    <Font cssVariable="--font-atkinson" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--font-big-shoulders" preload={[{ weight: '800' }]} />
+    <Font cssVariable="--font-tilt-neon" />
+    <Font cssVariable="--font-jetbrains-mono" />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
     <a
       href="#main"
-      class="sr-only z-50 rounded-chip bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      class="sr-only z-50 rounded-full bg-trump px-4 py-2 font-bold text-trump-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >
       Skip to content
     </a>
     <Header />
-    <main id="main" tabindex="-1" class="mx-auto max-w-[1200px] px-4 pb-24 outline-none sm:px-8">
+    <main id="main" tabindex="-1" class="mx-auto max-w-[1240px] px-4 pb-24 outline-none sm:px-8">
       <slot />
     </main>
     <Footer />

@@ -1,21 +1,75 @@
 ---
-const THEMES = ['dark', 'light', 'neon'] as const;
+/** Each theme is a different print run of the deck; the swatch is its card back. */
+const THEMES = [
+  { id: 'dark', label: 'Dark', back: '#102b23', line: '#e3c06c', table: '#0c231c' },
+  { id: 'light', label: 'Light', back: '#1d4ca3', line: '#ffffff', table: '#dfe5dc' },
+  { id: 'neon', label: 'Neon', back: '#140a31', line: '#ff58b6', table: '#0b0420' },
+] as const;
 ---
 
-<div role="group" aria-label="Theme" class="flex gap-1 rounded-card bg-surface-2 p-1" data-theme-switcher>
+<div role="group" aria-label="Theme" class="theme-switcher flex items-center gap-1">
   {
-    THEMES.map((theme) => (
+    THEMES.map((t) => (
       <button
         type="button"
-        data-theme-value={theme}
+        data-theme-value={t.id}
+        data-theme-color={t.table}
         aria-pressed="false"
-        class="min-h-9 cursor-pointer rounded-chip px-3 font-mono text-[13px] font-semibold capitalize text-fg aria-pressed:bg-accent aria-pressed:text-accent-ink"
+        class="theme-btn"
+        style={`--sw-back:${t.back};--sw-line:${t.line}`}
       >
-        {theme}
+        <span class="swatch" aria-hidden="true" />
+        <span>{t.label}</span>
       </button>
     ))
   }
 </div>
+
+<style>
+  .theme-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 8px;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .theme-btn:hover,
+  .theme-btn[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .theme-btn[aria-pressed='true'] {
+    font-weight: 700;
+  }
+
+  .swatch {
+    width: 0.95rem;
+    aspect-ratio: 5 / 7;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(45deg, var(--sw-line) 0 1px, transparent 1px 3px),
+      var(--sw-back);
+    box-shadow: 0 0 0 1px var(--edge);
+    transition: rotate 0.2s, translate 0.2s;
+  }
+
+  .theme-btn[aria-pressed='true'] .swatch {
+    box-shadow: 0 0 0 2px var(--trump);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-btn[aria-pressed='true'] .swatch {
+      rotate: -8deg;
+      translate: 0 -2px;
+    }
+  }
+</style>
 
 <script>
   const KEY = 'dotstack:theme';
@@ -30,15 +84,12 @@ const THEMES = ['dark', 'light', 'neon'] as const;
 
   for (const btn of buttons) {
     btn.addEventListener('click', () => {
-      const theme = btn.dataset.themeValue!;
-      root.dataset.theme = theme;
-      document
-        .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+      root.dataset.theme = btn.dataset.themeValue!;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', btn.dataset.themeColor!);
       try {
-        localStorage.setItem(KEY, theme);
+        localStorage.setItem(KEY, btn.dataset.themeValue!);
       } catch {
-        /* storage unavailable */
+        /* storage unavailable: the theme still applies for this page */
       }
       sync();
     });

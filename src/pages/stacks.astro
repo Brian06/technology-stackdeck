@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Terminal from '../components/Terminal.astro';
-import { SKILLS, STACKS } from '../data/stack';
+import Suit from '../components/Suit.astro';
+import { SKILLS, STACKS, suitOfKind, type Suit as SuitId } from '../data/stack';
 import { buildStackOutput, defaultSelection } from '../lib/stack-output';
 
 const first = STACKS[0]!;
@@ -11,104 +11,236 @@ const initialOutput = buildStackOutput(first, defaultSelection(first), 'prompt')
 const description =
   'Three project blueprints: Frontend SEO Focus (Astro), Frontend Full Dynamic (React + Vite) and SEO Dynamic (Next.js). Tick what you want, then copy an AI prompt or a manual install guide.';
 
-const checkboxRow = 'flex min-h-11 cursor-pointer items-center gap-3';
-const checkbox = 'size-[18px] shrink-0 cursor-pointer';
+/** Cards in a hand: each is a checkbox. Face up = included, face down = left out. */
+interface HandCard {
+  name: string;
+  kind: string;
+  suit: SuitId;
+  attr: { 'data-tech': string } | { 'data-skill': string };
+  on: boolean;
+}
+
+const handOf = (s: (typeof STACKS)[number]) => ({
+  tech: s.tech.map(
+    (t): HandCard => ({ name: t.name, kind: t.kind, suit: suitOfKind(t.kind), attr: { 'data-tech': t.name }, on: t.on }),
+  ),
+  skills: s.skills.map(
+    (sk): HandCard => ({
+      name: SKILLS[sk.id].name.replace(/ skill$/, ''),
+      kind: 'agent skill',
+      suit: 'skill',
+      attr: { 'data-skill': sk.id },
+      on: sk.on,
+    }),
+  ),
+});
 ---
 
 <Layout title="Project stacks" description={description}>
-  <section class="flex animate-rise flex-col gap-6 pt-14">
-    <PageHeader eyebrow="02 / PROJECT STACKS" title="Pick a blueprint, tick what you want" />
+  <PageHeader
+    title="Project stacks"
+    lede="Pick a blueprint. Click a card to turn it face down and leave it out, then copy the AI prompt or the install guide."
+  />
 
-    <fieldset>
-      <legend class="sr-only">Choose a blueprint</legend>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
-        {
-          STACKS.map((s, i) => (
-            <label class="flex cursor-pointer flex-col gap-1.5 rounded-card border border-line bg-surface px-5 py-4.5 has-checked:border-accent has-checked:bg-surface-2 has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current">
-              <input type="radio" name="stack" value={s.id} checked={i === 0} class="sr-only" />
-              <span class="font-head text-lg font-bold">{s.name}</span>
-              <span class="text-[13px] text-muted">{s.tagline}</span>
-              <span class="font-mono text-xs text-accent-text">
-                skills: {s.skills.map((x) => SKILLS[x.id].name.replace(' skill', '')).join(', ')}
-              </span>
-            </label>
-          ))
-        }
-      </div>
-    </fieldset>
-
-    <div class="flex flex-wrap gap-5">
-      <div class="flex-[1_1_340px] rounded-card border border-line bg-surface p-6 shadow-card">
-        {
-          STACKS.map((s, i) => (
-            <div data-stack-panel={s.id} hidden={i !== 0} class="flex flex-col gap-4.5">
-              <p class="text-sm text-muted">{s.goal}</p>
-              <fieldset class="flex flex-col">
-                <legend class="mb-1.5 font-mono text-xs font-semibold text-muted">TECHNOLOGIES</legend>
-                {s.tech.map((t) => (
-                  <label class={checkboxRow}>
-                    <input type="checkbox" data-tech={t.name} checked={t.on} class={checkbox} />
-                    <span class="flex-1">{t.name}</span>
-                    <span class="font-mono text-xs text-muted">{t.kind}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <fieldset class="flex flex-col border-t border-dashed border-line pt-3.5">
-                <legend class="float-left mb-1.5 w-full font-mono text-xs font-semibold text-accent-text">
-                  AGENT SKILLS
-                </legend>
-                {s.skills.map((sk) => (
-                  <label class={checkboxRow}>
-                    <input type="checkbox" data-skill={sk.id} checked={sk.on} class={checkbox} />
-                    <span class="flex-1">{SKILLS[sk.id].name}</span>
-                    <span class="font-mono text-xs text-muted">skill</span>
-                  </label>
-                ))}
-              </fieldset>
-            </div>
-          ))
-        }
-      </div>
-
-      <Terminal class="flex-[999_1_520px]">
-        <Fragment slot="bar">
-          <div role="group" aria-label="Output format" class="flex gap-2">
-            <button
-              type="button"
-              data-mode="prompt"
-              aria-pressed="true"
-              class="min-h-10 cursor-pointer rounded-chip px-4 font-mono text-[13px] font-semibold aria-pressed:bg-term-line"
-            >
-              AI prompt
-            </button>
-            <button
-              type="button"
-              data-mode="guide"
-              aria-pressed="false"
-              class="min-h-10 cursor-pointer rounded-chip px-4 font-mono text-[13px] font-semibold aria-pressed:bg-term-line"
-            >
-              Manual guide
-            </button>
-          </div>
-          <span class="flex-1"></span>
-          <button
-            type="button"
-            id="copy-output"
-            class="min-h-10 cursor-pointer rounded-chip bg-accent px-4.5 font-mono text-[13px] font-semibold text-accent-ink"
-          >
-            Copy prompt
-          </button>
-          <span id="copy-status" class="sr-only" aria-live="polite"></span>
-        </Fragment>
-        <pre
-          id="stack-output"
-          tabindex="0"
-          aria-label="Generated output"
-          class="min-h-[440px] overflow-x-auto p-5.5 font-mono text-[13.5px] leading-[1.75] whitespace-pre-wrap">{initialOutput}</pre>
-      </Terminal>
+  <fieldset class="mt-10">
+    <legend class="sr-only">Choose a blueprint</legend>
+    <div class="grid gap-3 md:grid-cols-3">
+      {
+        STACKS.map((s, i) => (
+          <label class="blueprint">
+            <input type="radio" name="stack" value={s.id} checked={i === 0} class="hidden-input" />
+            <span class="display text-[1.9rem]">{s.name}</span>
+            <span class="text-[0.95rem] text-ink-soft">{s.tagline}</span>
+          </label>
+        ))
+      }
     </div>
-  </section>
+  </fieldset>
+
+  <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_minmax(0,1.05fr)]">
+    <div>
+      {
+        STACKS.map((s, i) => {
+          const hand = handOf(s);
+          return (
+            <div data-stack-panel={s.id} hidden={i !== 0} class="flex flex-col gap-7">
+              <p class="max-w-[36rem] text-lg">{s.goal}</p>
+              {[
+                { legend: 'Technologies', cards: hand.tech },
+                { legend: 'Agent skills', cards: hand.skills },
+              ].map((group) => (
+                <fieldset>
+                  <legend class="mb-3 font-bold text-ink-soft">{group.legend}</legend>
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(6.4rem,1fr))] gap-3">
+                    {group.cards.map((c) => (
+                      <label class="mini">
+                        <input type="checkbox" {...c.attr} checked={c.on} class="hidden-input" />
+                        <span class="mini-inner">
+                          <span class="pc mini-face" data-suit={c.suit}>
+                            <Suit suit={c.suit} class="pc-corner" />
+                            <span class="display mini-name">{c.name.split('/').map((part, i) => (i ? <><wbr />/{part}</> : part))}</span>
+                            <span class="suit-ink text-[0.8rem] font-bold">{c.kind}</span>
+                          </span>
+                          <span class="card-back mini-back" aria-hidden="true">
+                            <span class="mini-band">{c.name}</span>
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="code-panel flex min-w-0 flex-col lg:sticky lg:top-4">
+      <div class="flex flex-wrap items-center gap-2 border-b border-white/10 p-2.5">
+        <div role="group" aria-label="Output format" class="flex gap-1">
+          <button type="button" data-mode="prompt" aria-pressed="true" class="mode-btn">AI prompt</button>
+          <button type="button" data-mode="guide" aria-pressed="false" class="mode-btn">Manual guide</button>
+        </div>
+        <span class="flex-1"></span>
+        <button type="button" id="copy-output" class="btn btn-primary min-h-11 px-5 text-[0.95rem]">Copy prompt</button>
+        <span id="copy-status" class="sr-only" aria-live="polite"></span>
+      </div>
+      <pre
+        id="stack-output"
+        tabindex="0"
+        aria-label="Generated output"
+        class="min-h-[26rem] overflow-x-auto p-6 font-mono text-[0.84rem] leading-[1.75] whitespace-pre-wrap">{initialOutput}</pre>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .blueprint {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border: 1.5px solid var(--edge);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .blueprint:hover {
+    border-color: var(--ink);
+  }
+
+  .blueprint:has(:checked) {
+    border-color: var(--ink);
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* The chosen blueprint gets the trump pip, like the current nav item */
+  .blueprint:has(:checked)::after {
+    content: '';
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    width: 0.55rem;
+    aspect-ratio: 1;
+    rotate: 45deg;
+    background: var(--trump);
+  }
+
+  .blueprint:has(:focus-visible),
+  .mini:has(:focus-visible) {
+    outline: 2px solid var(--trump);
+    outline-offset: 3px;
+  }
+
+  .mini {
+    position: relative;
+    display: block;
+    border-radius: 12px;
+    perspective: 900px;
+    cursor: pointer;
+  }
+
+  .mini-inner {
+    display: grid;
+    transform-style: preserve-3d;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mini-inner {
+      transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+  }
+
+  .mini:not(:has(:checked)) .mini-inner {
+    transform: rotateY(180deg);
+  }
+
+  .mini-face,
+  .mini-back {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    border-radius: 12px;
+  }
+
+  .mini-face {
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.8rem 0.75rem;
+  }
+
+  .mini-face :global(.pc-corner) {
+    inset: 0.55rem auto auto 0.55rem;
+    width: 0.9rem;
+  }
+
+  .mini-name {
+    font-size: 1.25rem;
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+
+  .mini-back {
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    transform: rotateY(180deg);
+  }
+
+  /* A paper band on the back keeps a face-down card identifiable */
+  .mini-band {
+    max-width: 100%;
+    border-radius: 4px;
+    background: var(--card);
+    padding: 0.2rem 0.45rem;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .mode-btn {
+    min-height: 2.75rem;
+    border-radius: 999px;
+    padding-inline: 1rem;
+    color: var(--code-dim);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .mode-btn:hover {
+    color: var(--code-fg);
+  }
+
+  .mode-btn[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--code-fg);
+    font-weight: 700;
+  }
+</style>
 
 <script>
   import { STACKS, type SkillId } from '../data/stack';

@@ -48,6 +48,26 @@ export const SKILLS: Record<SkillId, Skill> = {
 export const CATEGORIES = ['Framework', 'Styling', 'State', 'Testing', 'Tooling', 'Skill'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+/** Each category is a suit in the deck. Agent skills are the trumps. */
+export type Suit = Lowercase<Category>;
+export const suitOf = (category: Category): Suit => category.toLowerCase() as Suit;
+
+/** Suit for a stack item, based on its kind */
+const KIND_SUIT: Record<string, Suit> = {
+  framework: 'framework',
+  integration: 'framework',
+  styling: 'styling',
+  ui: 'styling',
+  animation: 'styling',
+  state: 'state',
+  data: 'state',
+  testing: 'testing',
+  tooling: 'tooling',
+  validation: 'tooling',
+  seo: 'tooling',
+};
+export const suitOfKind = (kind: string): Suit => KIND_SUIT[kind] ?? 'tooling';
+
 export interface Tech {
   name: string;
   category: Category;
@@ -116,7 +136,7 @@ export const STACKS: readonly Stack[] = [
   {
     id: 'seo',
     name: 'Frontend SEO Focus',
-    tagline: 'Astro · Tailwind · shadcn/ui',
+    tagline: 'Astro, Tailwind, shadcn/ui',
     goal: 'Static-first content site that ranks: meta tags, Open Graph, sitemap, JSON-LD and near-zero JS.',
     tech: [
       item('Astro', 'framework', 'npm create astro@latest my-site'),
@@ -137,7 +157,7 @@ export const STACKS: readonly Stack[] = [
   {
     id: 'dyn',
     name: 'Frontend Full Dynamic',
-    tagline: 'React · Zustand · TanStack Query',
+    tagline: 'React, Zustand, TanStack Query',
     goal: 'Client-rendered app with rich interactivity, global state and cached API data.',
     tech: [
       item('React + Vite', 'framework', 'npm create vite@latest my-app -- --template react-ts'),
@@ -159,7 +179,7 @@ export const STACKS: readonly Stack[] = [
   {
     id: 'ssr',
     name: 'SEO Dynamic',
-    tagline: 'Next.js · Tailwind · shadcn/ui',
+    tagline: 'Next.js, Tailwind, shadcn/ui',
     goal: 'Server-rendered React app with live data that still ranks: Metadata API, sitemap.ts, streaming.',
     tech: [
       item('Next.js', 'framework', 'npx create-next-app@latest my-app --ts --tailwind --app'),
@@ -201,14 +221,14 @@ export const STUDY: readonly StudyItem[] = [
 ];
 
 export const TOOLS: readonly { label: string; value: string }[] = [
-  { label: 'TERMINAL', value: 'Ghostty' },
-  { label: 'SHELL', value: 'zsh + Starship' },
-  { label: 'FONT', value: 'JetBrains Mono Nerd Font' },
-  { label: 'EDITOR', value: SITE.editor },
-  { label: 'NODE', value: 'fnm + pnpm' },
-  { label: 'GIT', value: 'lazygit + delta' },
-  { label: 'SEARCH', value: 'fzf · ripgrep · zoxide' },
-  { label: 'FILES', value: 'eza · bat' },
+  { label: 'Terminal', value: 'Ghostty' },
+  { label: 'Shell', value: 'zsh + Starship' },
+  { label: 'Font', value: 'JetBrains Mono Nerd Font' },
+  { label: 'Editor', value: SITE.editor },
+  { label: 'Node', value: 'fnm + pnpm' },
+  { label: 'Git', value: 'lazygit + delta' },
+  { label: 'Search', value: 'fzf, ripgrep, zoxide' },
+  { label: 'Files', value: 'eza, bat' },
 ];
 
 export const ZSHRC = `# one-line install

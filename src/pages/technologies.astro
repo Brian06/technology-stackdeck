@@ -1,13 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { CATEGORIES, SKILLS, TECH } from '../data/stack';
+import Card from '../components/Card.astro';
+import Suit from '../components/Suit.astro';
+import { CATEGORIES, TECH, suitOf } from '../data/stack';
 import { SITE } from '../site.config';
 
-const chips = [
-  { value: 'All', label: 'All' },
-  ...CATEGORIES.map((c) => ({ value: c, label: c === 'Skill' ? 'Agent skills' : c })),
-];
+const chips = CATEGORIES.map((c) => ({
+  value: c,
+  label: c === 'Skill' ? 'Agent skills' : c,
+  suit: suitOf(c),
+  count: TECH.filter((t) => t.category === c).length,
+}));
 
 const description =
   'My favorite frameworks, styling tools, state libraries, testing tools and AI agent skills, with what each one is best for and how to install it.';
@@ -41,100 +45,118 @@ const jsonLd = [
 ---
 
 <Layout title="Technologies & agent skills" description={description} jsonLd={jsonLd}>
-  <section class="flex animate-rise flex-col gap-6 pt-14">
-    <PageHeader eyebrow="01 / TECHNOLOGIES & SKILLS" title="What I use, and where it fits best">
-      <search class="flex-[0_1_360px]">
-        <label
-          class="flex min-h-12 items-center gap-2.5 rounded-card border border-line bg-surface px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-current"
-        >
-          <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
-          </svg>
-          <span class="sr-only">Search technologies and skills</span>
-          <input
-            id="tech-search"
-            type="search"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Search… try “test” or “seo”"
-            class="min-w-0 flex-1 bg-transparent text-[15px] outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-        </label>
-      </search>
-    </PageHeader>
+  <PageHeader
+    title="Technologies & agent skills"
+    lede="Every category is a suit. Agent skills are the trumps: they pair with the tools that list them."
+  >
+    <search class="w-full sm:w-auto sm:flex-[0_1_22rem]">
+      <label class="search-field">
+        <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <span class="sr-only">Search technologies and skills</span>
+        <input
+          id="tech-search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search, like “test” or “seo”"
+          class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+        />
+      </label>
+    </search>
+  </PageHeader>
 
-    <div role="group" aria-label="Filter by category" class="flex flex-wrap gap-2">
-      {
-        chips.map((c) => (
-          <button
-            type="button"
-            data-cat={c.value}
-            aria-pressed={c.value === 'All' ? 'true' : 'false'}
-            class="min-h-10 cursor-pointer rounded-full border border-line px-4 text-sm font-medium aria-pressed:bg-accent aria-pressed:text-accent-ink"
-          >
-            {c.label}
-          </button>
-        ))
-      }
-    </div>
+  <div role="group" aria-label="Filter by suit" class="mt-10 flex flex-wrap gap-2">
+    <button type="button" data-cat="All" aria-pressed="true" class="suit-chip">
+      All <span class="text-ink-soft">{TECH.length}</span>
+    </button>
+    {
+      chips.map((c) => (
+        <button type="button" data-cat={c.value} aria-pressed="false" class="suit-chip" data-suit={c.suit}>
+          <Suit suit={c.suit} class="suit-ink size-4" />
+          {c.label} <span class="text-ink-soft">{c.count}</span>
+        </button>
+      ))
+    }
+  </div>
 
-    <p id="tech-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  <p id="tech-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
 
-    <ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-      {
-        TECH.map((t) => {
-          const isSkill = t.category === 'Skill';
-          const haystack = `${t.name} ${t.category} ${t.tags}`.toLowerCase();
-          return (
-            <li data-tech data-cat={t.category} data-search={haystack} class="flex">
-              <article
-                class:list={[
-                  'lift flex w-full flex-col gap-2.5 rounded-card border p-5 shadow-card',
-                  isSkill ? 'border-accent-text bg-surface-2' : 'border-line bg-surface',
-                ]}
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <h2 class="font-head text-xl font-bold">{t.name}</h2>
-                  <span
-                    class:list={[
-                      'rounded-chip px-2 py-0.5 font-mono text-xs font-medium',
-                      isSkill ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted',
-                    ]}
-                  >
-                    {t.category}
-                  </span>
-                </div>
-                <p class="text-sm text-muted">
-                  <strong class="text-fg">Best for </strong>
-                  {t.bestFor}
-                </p>
-                {t.skills.length > 0 && (
-                  <div class="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                    <span class="font-mono">Pairs with</span>
-                    {t.skills.map((id) => (
-                      <span class="rounded-full border border-accent-text px-2 py-0.5 text-accent-text">
-                        {SKILLS[id].name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <code class="mt-auto font-mono text-xs [overflow-wrap:anywhere] text-accent-text">{t.cmd}</code>
-              </article>
-            </li>
-          );
-        })
-      }
-    </ul>
+  <ul role="list" class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(14rem,100%),1fr))] gap-5">
+    {
+      TECH.map((t) => (
+        <li data-tech data-cat={t.category} data-search={`${t.name} ${t.category} ${t.tags}`.toLowerCase()} class="flex">
+          <Card tech={t} class="w-full" />
+        </li>
+      ))
+    }
+  </ul>
 
-    <p
-      id="tech-empty"
-      hidden
-      class="rounded-card border border-dashed border-line p-8 text-center text-muted"
-    >
-      Nothing matches “<span id="tech-query"></span>”. Try “state”, “e2e” or “skill”.
+  <div id="tech-empty" hidden class="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+    <span class="card-back block w-16 shrink-0 aspect-[5/7] -rotate-6" aria-hidden="true"></span>
+    <p class="text-lg">
+      No cards match “<span id="tech-query" class="font-bold"></span>”. Try “state”, “e2e” or “skill”, or pick
+      another suit.
     </p>
-  </section>
+  </div>
 </Layout>
+
+<style>
+  .search-field {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--ink);
+    padding-inline: 0.25rem;
+  }
+
+  .search-field:focus-within {
+    outline: 2px solid var(--trump);
+    outline-offset: 4px;
+  }
+
+  .suit-chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1.5px solid var(--edge);
+    border-radius: 999px;
+    padding-inline: 1rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .suit-chip:is([data-suit='styling'], [data-suit='testing']) {
+    --suit: var(--suit-b);
+  }
+
+  .suit-chip[data-suit='skill'] {
+    --suit: var(--trump);
+  }
+
+  .suit-chip:hover {
+    border-color: var(--ink);
+  }
+
+  .suit-chip[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--table);
+    font-weight: 700;
+  }
+
+  .suit-chip[aria-pressed='true'] :global(.suit-ink) {
+    color: var(--table);
+  }
+
+  .suit-chip[aria-pressed='true'] span {
+    color: inherit;
+  }
+</style>
 
 <script>
   const input = document.querySelector<HTMLInputElement>('#tech-search')!;
