@@ -51,7 +51,7 @@ const structuredData = [
         }
         document.documentElement.dataset.theme = theme;
         // Browser UI colour follows the chosen theme (ThemeSwitcher updates it too).
-        const bg = { dark: '#0c231c', light: '#dfe5dc', neon: '#0b0420' }[theme];
+        const bg = { dark: '#1d1f22', light: '#dfe5dc', neon: '#0b0420' }[theme];
         addEventListener('DOMContentLoaded', () =>
           document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg),
         );
@@ -68,7 +68,7 @@ const structuredData = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#0c231c" />
+    <meta name="theme-color" content="#1d1f22" />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />

@@ -12,25 +12,25 @@
   color-scheme: light dark;
 
   /* Table (page) and raised table areas */
-  --table: light-dark(#dfe5dc, #0c231c);
-  --rail: light-dark(#c3cebe, #1b3d33);
+  --table: light-dark(#dfe5dc, #1d1f22);
+  --rail: light-dark(#c3cebe, #33363b);
   /* Card stock */
-  --card: light-dark(#ffffff, #15302a);
-  --edge: light-dark(#b2bdae, #2f5448);
+  --card: light-dark(#ffffff, #282b2f);
+  --edge: light-dark(#b2bdae, #43474d);
   /* Ink */
-  --ink: light-dark(#1b1f1d, #efe9d8);
-  --ink-soft: light-dark(#4a5650, #a9baaf);
+  --ink: light-dark(#1b1f1d, #ecebe8);
+  --ink-soft: light-dark(#4a5650, #aeb2b8);
   /* Suits print in two inks, like a real deck. Trumps (agent skills) get the third. */
   --suit-a: var(--ink);
   --suit-b: light-dark(#bf1a2e, #ff8b7b);
   --trump: light-dark(#1d4ca3, #e3c06c);
   --trump-ink: light-dark(#ffffff, #1d1505);
   /* Card back */
-  --back: light-dark(#1d4ca3, #102b23);
+  --back: light-dark(#1d4ca3, #2c2f34);
   --back-line: light-dark(#ffffff7a, #e3c06c66);
   --back-frame: light-dark(#ffffff, #e3c06c);
   /* Code */
-  --code-bg: light-dark(#18211c, #07150f);
+  --code-bg: light-dark(#18211c, #141518);
   --code-fg: #e7ede5;
   --code-dim: #9fb2a7;
   --code-prompt: light-dark(#9cc0ff, #e3c06c);
@@ -41,7 +41,7 @@
   --display: var(--font-big-shoulders);
   --display-weight: 800;
   --display-case: none;
-  --theme-color: light-dark(#dfe5dc, #0c231c);
+  --theme-color: light-dark(#dfe5dc, #1d1f22);
 }
 
 [data-theme='light'] {
