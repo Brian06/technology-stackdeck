@@ -9,5 +9,19 @@ export default getViteConfig({
     environment: 'node',
     restoreMocks: true,
     unstubGlobals: true,
+    coverage: {
+      provider: 'v8',
+      // List every source file, so untested ones count as 0% instead of being skipped.
+      include: ['src/**/*.{ts,astro}'],
+      reporter: ['text', 'html', 'json-summary'],
+      reportsDirectory: 'coverage',
+      // The run fails if coverage drops below 80%.
+      thresholds: {
+        lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 80,
+      },
+    },
   },
 });
