@@ -11,6 +11,8 @@ Built with **Astro 7**, **Tailwind CSS v4** and strict **TypeScript**. No UI fra
 | `pnpm install`   | Install dependencies                       |
 | `pnpm dev`       | Dev server at `localhost:4321`             |
 | `pnpm check`     | Type-check `.astro` and `.ts` files        |
+| `pnpm test`      | Run the unit tests once (Vitest)           |
+| `pnpm test:watch` | Run the unit tests in watch mode         |
 | `pnpm build`     | Type-check, then build to `./dist/`        |
 | `pnpm preview`   | Preview the production build               |
 
@@ -34,6 +36,16 @@ src/
 ├── styles/global.css     # theme tokens (dark / light / neon) → Tailwind @theme
 └── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
 ```
+
+## Unit tests
+
+Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config (`vitest.config.ts`), so `.astro` components render with the Container API.
+
+- `stack-output.test.ts`: the AI prompt and install-guide generator
+- `storage.test.ts`: localStorage helpers, including blocked or missing storage
+- `stack-data.test.ts`: content integrity (unique names, valid skill ids, suit mapping)
+- `components.test.ts`: `Card` and `Header` rendering
+- `robots.test.ts`: the `robots.txt` endpoint
 
 ## Notes
 
