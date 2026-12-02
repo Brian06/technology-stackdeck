@@ -5,12 +5,14 @@ export type Theme = (typeof THEMES)[number];
 
 /**
  * Every test fails if the page logs a console error or throws, so broken
- * client scripts can't pass silently. Two kinds of noise are allowed: the 404
- * page's own 404 response, and fonts whose download a navigation cancelled.
+ * client scripts can't pass silently. Three kinds of browser noise are allowed: the
+ * 404 page's own 404 response, and font downloads or link prefetches that a
+ * navigation cancelled.
  */
 export const test = base.extend<{ errors: string[] }>({
   errors: [
-    async ({ page }, use) => {
+    async ({ page, baseURL }, use) => {
+      const origin = new URL(baseURL!).host;
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (msg) => {
@@ -18,6 +20,9 @@ export const test = base.extend<{ errors: string[] }>({
         if (/Failed to load resource.*404/.test(msg.text())) return;
         // Firefox reports fonts whose download was cancelled by a navigation (NS_BINDING_ABORTED).
         if (/downloadable font: download failed.*status=2152398850/.test(msg.text())) return;
+        // WebKit on Linux reports a hover prefetch that a navigation cancelled as an
+        // "access control" failure. Only same-origin URLs are allowed, so real CORS errors still fail.
+        if (msg.text().includes(origin) && /due to access control checks\.$/.test(msg.text())) return;
         errors.push(msg.text());
       });
       await use(errors);
