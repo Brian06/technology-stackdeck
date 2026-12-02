@@ -1,23 +1,110 @@
+---
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../site.config';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title. The site name is appended unless this is the home page. */
+  title?: string;
+  description?: string;
+  /** Extra JSON-LD objects for this page */
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, jsonLd = [], noindex = false } = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
+const ogImage = new URL('/og.png', Astro.site ?? SITE.url).href;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: new URL('/', Astro.site ?? SITE.url).href,
+    description: SITE.description,
+    inLanguage: 'en',
+  },
+  ...jsonLd,
+];
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+    <!-- Apply the saved theme before first paint to avoid a flash. Without JS, CSS follows the OS. -->
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('dotstack:theme');
+        } catch {}
+        if (!['dark', 'light', 'neon'].includes(theme)) {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        // Browser UI colour follows the chosen theme (ThemeSwitcher updates it too).
+        const bg = { dark: '#1d1f22', light: '#dfe5dc', neon: '#0b0420' }[theme];
+        addEventListener('DOMContentLoaded', () =>
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg),
+        );
+      })();
+    </script>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="author" content={SITE.author} />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#1d1f22" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name}: my favorite stack, ready to install.`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Self-hosted fonts. Only the body face and the default display face are preloaded. -->
+    <Font cssVariable="--font-atkinson" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--font-big-shoulders" preload={[{ weight: '800' }]} />
+    <Font cssVariable="--font-tilt-neon" />
+    <Font cssVariable="--font-jetbrains-mono" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-full bg-trump px-4 py-2 font-bold text-trump-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1" class="mx-auto max-w-[1240px] px-4 pb-24 outline-none sm:px-8">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

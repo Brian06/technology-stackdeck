@@ -1,1 +1,314 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------------ */
+/* Design tokens                                                            */
+/*                                                                          */
+/* The site is a deck of cards on a table. Dark and light share one token   */
+/* set through light-dark(), so with no JS the page follows the OS. Neon    */
+/* is its own print run and overrides everything.                           */
+/* ------------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Table (page) and raised table areas */
+  --table: light-dark(#dfe5dc, #1d1f22);
+  --rail: light-dark(#c3cebe, #33363b);
+  /* Card stock */
+  --card: light-dark(#ffffff, #282b2f);
+  --edge: light-dark(#b2bdae, #43474d);
+  /* Ink */
+  --ink: light-dark(#1b1f1d, #ecebe8);
+  --ink-soft: light-dark(#4a5650, #aeb2b8);
+  /* Suits print in two inks, like a real deck. Trumps (agent skills) get the third. */
+  --suit-a: var(--ink);
+  --suit-b: light-dark(#bf1a2e, #ff8b7b);
+  --trump: light-dark(#1d4ca3, #e3c06c);
+  --trump-ink: light-dark(#ffffff, #1d1505);
+  /* Card back */
+  --back: light-dark(#1d4ca3, #2c2f34);
+  --back-line: light-dark(#ffffff7a, #e3c06c66);
+  --back-frame: light-dark(#ffffff, #e3c06c);
+  /* Code */
+  --code-bg: light-dark(#18211c, #141518);
+  --code-fg: #e7ede5;
+  --code-dim: #9fb2a7;
+  --code-prompt: light-dark(#9cc0ff, #e3c06c);
+
+  --card-shadow: 0 1px 0 rgb(0 0 0 / 0.12), 0 10px 18px -12px rgb(0 0 0 / 0.45);
+  --foil: none;
+  --glow: none;
+  --display: var(--font-big-shoulders);
+  --display-weight: 800;
+  --display-case: none;
+  --theme-color: light-dark(#dfe5dc, #1d1f22);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='neon'] {
+  color-scheme: dark;
+  --table: #0b0420;
+  --rail: #22104f;
+  --card: #140a31;
+  --edge: #4d2b99;
+  --ink: #f6efff;
+  --ink-soft: #c0b2e8;
+  --suit-a: #4ef1ff;
+  --suit-b: #ff58b6;
+  --trump: #ffe35a;
+  --trump-ink: #1a1200;
+  --back: #140a31;
+  --back-line: #ff58b680;
+  --back-frame: #4ef1ff;
+  --code-bg: #07021a;
+  --code-fg: #f1ecff;
+  --code-dim: #aa9ed3;
+  --code-prompt: #4ef1ff;
+  --card-shadow: 0 0 0 1px rgb(255 88 182 / 0.12), 0 12px 30px -14px rgb(255 88 182 / 0.5);
+  --foil: conic-gradient(from 200deg, #4ef1ff, #ff58b6, #ffe35a, #7c5cff, #4ef1ff);
+  --glow: 0 0 14px rgb(255 88 182 / 0.7), 0 0 2px rgb(255 255 255 / 0.55);
+  --display: var(--font-tilt-neon);
+  --display-weight: 400;
+}
+
+/* Expose tokens to Tailwind: bg-card, text-ink-soft, font-display… */
+@theme inline {
+  --color-table: var(--table);
+  --color-rail: var(--rail);
+  --color-card: var(--card);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-suit-a: var(--suit-a);
+  --color-suit-b: var(--suit-b);
+  --color-trump: var(--trump);
+  --color-trump-ink: var(--trump-ink);
+  --color-code: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --color-code-dim: var(--code-dim);
+  --color-code-prompt: var(--code-prompt);
+
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-display: var(--display);
+
+  --shadow-card: var(--card-shadow);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Base                                                                     */
+/* ------------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    background: var(--table);
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--table);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--trump);
+    color: var(--trump-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--trump);
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Shared pieces                                                            */
+/* ------------------------------------------------------------------------ */
+
+@layer components {
+  /* Display type: tall and condensed like a card face; neon swaps in tube lettering. */
+  .display {
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    line-height: 0.92;
+    letter-spacing: -0.005em;
+    text-shadow: var(--glow);
+  }
+
+  [data-theme='neon'] .display {
+    line-height: 1.02;
+  }
+
+  /* The card itself. Category = suit; suit decides the ink. */
+  .pc {
+    --suit: var(--suit-a);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 5 / 7;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--card-shadow);
+  }
+
+  .pc:is([data-suit='styling'], [data-suit='testing']) {
+    --suit: var(--suit-b);
+  }
+
+  .pc[data-suit='skill'] {
+    --suit: var(--trump);
+    /* Trumps carry an inner frame, like a court card. */
+    box-shadow:
+      inset 0 0 0 6px var(--card),
+      inset 0 0 0 7px var(--trump),
+      var(--card-shadow);
+  }
+
+  [data-theme='neon'] .pc {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--foil) border-box;
+  }
+
+  .pc-corner {
+    position: absolute;
+    inset: 0.7rem auto auto 0.7rem;
+    width: 1.05rem;
+    color: var(--suit);
+  }
+
+  .pc-corner-end {
+    inset: auto 0.7rem 0.7rem auto;
+    rotate: 180deg;
+  }
+
+  /* Name printed down the left edge, under the corner pip, so it reads in a fanned hand */
+  .pc-spine {
+    position: absolute;
+    top: 2.1rem;
+    left: 0.62rem;
+    writing-mode: vertical-rl;
+    font-size: 1.05rem;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .suit-ink {
+    color: var(--suit, var(--suit-a));
+  }
+
+  /* Card back: a fine lattice inside a frame. */
+  .card-back {
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(45deg, var(--back-line) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(-45deg, var(--back-line) 0 1px, transparent 1px 7px),
+      var(--back);
+    box-shadow:
+      inset 0 0 0 5px var(--back),
+      inset 0 0 0 6px var(--back-frame),
+      var(--card-shadow);
+  }
+
+  [data-theme='neon'] .card-back {
+    border-color: transparent;
+    background:
+      repeating-linear-gradient(45deg, var(--back-line) 0 1px, transparent 1px 7px) padding-box,
+      repeating-linear-gradient(-45deg, rgb(78 241 255 / 0.35) 0 1px, transparent 1px 7px) padding-box,
+      linear-gradient(var(--back), var(--back)) padding-box,
+      var(--foil) border-box;
+  }
+
+  /* Code panels (prompt output, .zshrc) */
+  .code-panel {
+    border-radius: 14px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    color-scheme: dark;
+  }
+
+  [data-theme='neon'] .code-panel {
+    box-shadow:
+      0 0 0 1px #4d2b99,
+      0 0 40px -18px #ff58b6;
+  }
+
+  /* Primary action: a solid trump-coloured button */
+  .btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding-inline: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--trump);
+    color: var(--trump-ink);
+  }
+
+  .btn-quiet {
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+  }
+
+  .btn-quiet:hover {
+    background: var(--ink);
+    color: var(--table);
+  }
+
+  /* Visually hidden but focusable inputs whose label is the control */
+  .hidden-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Cross-document view transitions: page changes cross-fade with no router JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+}

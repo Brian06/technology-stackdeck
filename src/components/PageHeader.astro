@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  /** One or two sentences under the title */
+  lede?: string;
+}
+
+const { title, lede } = Astro.props;
+---
+
+<div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pt-10 sm:pt-14">
+  <div class="max-w-[38rem]">
+    <h1 class="display text-[clamp(3rem,2rem+4vw,5.5rem)]">{title}</h1>
+    {lede && <p class="mt-4 text-lg text-ink-soft">{lede}</p>}
+  </div>
+  <slot />
+</div>

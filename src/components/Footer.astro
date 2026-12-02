@@ -1,0 +1,14 @@
+---
+import { SITE } from '../site.config';
+
+const repoUrl = `https://github.com/${SITE.githubUser}/${SITE.repo}`;
+---
+
+<footer class="mx-auto max-w-[1240px] px-4 pt-6 pb-10 sm:px-8">
+  <div class="flex flex-wrap justify-between gap-3 border-t border-edge pt-6 text-sm text-ink-soft">
+    <p>dotstack is built with Astro and Tailwind CSS.</p>
+    <a href={repoUrl} rel="noopener" class="underline decoration-edge underline-offset-4 hover:text-ink">
+      Source on GitHub
+    </a>
+  </div>
+</footer>
