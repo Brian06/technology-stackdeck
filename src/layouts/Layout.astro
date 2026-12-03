@@ -58,6 +58,22 @@ const structuredData = [
       })();
     </script>
 
+    <!--
+      Cross-document view transitions. The opt-in is inline so it is always in place before the
+      new page renders, and rendering waits for <main> so the cross-fade never lands on a blank page.
+    -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
+    <link rel="expect" href="#main" blocking="render" />
+
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

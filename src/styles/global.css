@@ -302,12 +302,8 @@
   }
 }
 
-/* Cross-document view transitions: page changes cross-fade with no router JS. */
+/* Cross-document view transitions are opted into in Layout.astro's <head>. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
   .site-header {
     view-transition-name: site-header;
   }

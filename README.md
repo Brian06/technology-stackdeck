@@ -14,6 +14,8 @@ Built with **Astro 7**, **Tailwind CSS v4** and strict **TypeScript**. No UI fra
 | `pnpm test`      | Run the unit tests once (Vitest)           |
 | `pnpm test:watch` | Run the unit tests in watch mode         |
 | `pnpm test:coverage` | Run the unit tests with coverage (fails below 80%) |
+| `pnpm test:e2e`  | Build, then run the Playwright end-to-end tests |
+| `pnpm test:e2e:ui` | Open the Playwright UI to run and debug them |
 | `pnpm build`     | Type-check, then build to `./dist/`        |
 | `pnpm preview`   | Preview the production build               |
 
@@ -51,7 +53,20 @@ Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config
 
 Coverage counts every `.ts` and `.astro` file in `src/` and must stay at 80% or more. It measures server-rendered code only: the small client `<script>` blocks (filters, card flips, copy, theme switching) run in the browser and are left to end-to-end tests.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm check` and `pnpm test:coverage` on every pull request and on pushes to `main`, posts a coverage table to the run summary, and uploads the HTML report as an artifact.
+## End-to-end tests
+
+End-to-end tests live in `tests/e2e/` and run with Playwright against the production build (`astro build` + `astro preview` on port 4399). Run `pnpm exec playwright install` once to download the browsers.
+
+- **Projects:** behaviour tests run in Chromium, Firefox, WebKit and a Pixel 7 viewport. The axe accessibility scan (WCAG 2.2 AA, every page in every theme) runs once in its own `a11y` project.
+- **Specs:** `navigation`, `theme`, `technologies`, `stacks`, `study` and `accessibility`.
+- **Console errors fail tests:** an automatic fixture in `fixtures.ts` fails any test whose page logs a console error or throws.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, as two parallel jobs:
+
+- **Type-check and unit tests:** `pnpm check` and `pnpm test:coverage`, with a coverage table in the run summary and the HTML report as an artifact.
+- **End-to-end tests:** builds the site and runs Playwright. Browsers are cached per Playwright version. The HTML report is uploaded on every run, and traces and screenshots are uploaded when a test fails.
 
 ## Notes
 
