@@ -53,9 +53,12 @@ const pile = (n: number) =>
 ---
 
 <Layout>
-  <section class="hero grid items-center gap-x-10 gap-y-4 pt-10 pb-16 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+  <section class="grid items-center overflow-x-clip gap-x-10 gap-y-4 pt-10 pb-16 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
     <div class="flex flex-col gap-6">
-      <h1 class="display text-[clamp(3.6rem,2rem+6.5vw,7.6rem)]">Every tool I build with, in one deck.</h1>
+      <!-- Tilt Neon is much wider than Big Shoulders, so the neon headline runs smaller. -->
+      <h1 class="display text-[clamp(3.6rem,2rem+6.5vw,7.6rem)] neon:text-[clamp(2.9rem,1.8rem+4.4vw,5.4rem)]">
+        Every tool I build with, in one deck.
+      </h1>
       <p class="max-w-[34rem] text-lg text-ink-soft sm:text-xl">
         Frameworks, styling, state, testing and tooling, plus the agent skills that pair with them. Build a project
         stack from the deck, then copy an AI prompt or an install guide for it.
@@ -66,11 +69,18 @@ const pile = (n: number) =>
       </div>
     </div>
 
-    <div class="fan" aria-hidden="true">
+    <!-- The hand, fanned from a pivot below the cards. Only the top card shows its full face; the rest read by their edge names. -->
+    <div
+      class="fan relative mt-4 h-[calc(var(--w)*1.4+3.5rem)] [--spread:8deg] [--w:clamp(112px,27vw,178px)] sm:[--spread:9.5deg]"
+      aria-hidden="true"
+    >
       {
         hand.map((tech, i) => (
-          <div class="fan-slot" style={`--i:${i}`}>
-            <Card tech={tech} variant="face" />
+          <div
+            class="absolute bottom-0 left-1/2 ml-[calc(var(--w)/-2)] w-(--w) origin-[50%_150%] rotate-[calc((var(--i)-2.5)*var(--spread))] not-last:[&_.face-name]:invisible motion-safe:animate-deal"
+            style={`--i:${i}`}
+          >
+            <Card tech={tech} variant="face" class="rounded-xl" />
           </div>
         ))
       }
@@ -83,9 +93,12 @@ const pile = (n: number) =>
       {
         sections.map((s) => (
           <li>
-            <a href={s.href} class="section-link group flex items-start gap-5 rounded-2xl py-6 pr-4 pl-1 sm:gap-7">
+            <a
+              href={s.href}
+              class="group flex items-start gap-5 rounded-2xl py-6 pr-4 pl-1 focus-visible:outline-offset-4 sm:gap-7"
+            >
               <span
-                class="pile card-back"
+                class="card-back mt-[1.4rem] aspect-[5/7] w-[clamp(2.6rem,9vw,3.6rem)] shrink-0 rounded-md"
                 style={`box-shadow:${pile(s.count)};margin-inline-end:${(s.count - 1) * 1.5}px`}
                 aria-hidden="true"
               />
@@ -104,81 +117,6 @@ const pile = (n: number) =>
   </section>
 </Layout>
 
-<style>
-  .hero {
-    overflow-x: clip;
-  }
-
-  /* Tilt Neon is much wider than Big Shoulders, so the neon headline runs smaller. */
-  :global([data-theme='neon']) .hero h1 {
-    font-size: clamp(2.9rem, 1.8rem + 4.4vw, 5.4rem);
-  }
-
-  /* The hand, fanned from a pivot below the cards */
-  .fan {
-    --w: clamp(112px, 27vw, 178px);
-    --spread: 8deg;
-    position: relative;
-    height: calc(var(--w) * 1.4 + 3.5rem);
-    margin-top: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    .fan {
-      --spread: 9.5deg;
-    }
-  }
-
-  .fan-slot {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    width: var(--w);
-    margin-left: calc(var(--w) / -2);
-    transform-origin: 50% 150%;
-    rotate: calc((var(--i) - 2.5) * var(--spread));
-  }
-
-  .fan-slot :global(.pc) {
-    border-radius: 12px;
-  }
-
-  /* Only the top card shows its full face; the rest read by their edge names. */
-  .fan-slot:not(:last-child) :global(.face-name) {
-    visibility: hidden;
-  }
-
-  /* One orchestrated moment: the hand is dealt once, on load. */
-  @media (prefers-reduced-motion: no-preference) {
-    .fan-slot {
-      animation: deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-delay: calc(0.15s + var(--i) * 0.09s);
-    }
-
-    @keyframes deal {
-      from {
-        rotate: 0deg;
-        translate: 0 2.5rem;
-        opacity: 0;
-      }
-      40% {
-        opacity: 1;
-      }
-    }
-  }
-
-  .pile {
-    flex-shrink: 0;
-    width: clamp(2.6rem, 9vw, 3.6rem);
-    aspect-ratio: 5 / 7;
-    margin-top: 1.4rem;
-    border-radius: 6px;
-  }
-
-  .section-link:focus-visible {
-    outline-offset: 4px;
-  }
-</style>
 
 <script>
   import { readJSON, STUDY_KEY } from '../lib/storage';

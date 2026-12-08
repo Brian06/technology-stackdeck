@@ -11,6 +11,11 @@ const initialOutput = buildStackOutput(first, defaultSelection(first), 'prompt')
 const description =
   'Three project blueprints: Frontend SEO Focus (Astro), Frontend Full Dynamic (React + Vite) and SEO Dynamic (Next.js). Tick what you want, then copy an AI prompt or a manual install guide.';
 
+/** Visually hidden but focusable inputs whose label is the control */
+const HIDDEN_INPUT = 'pointer-events-none absolute size-px opacity-0';
+const MODE_BTN =
+  'min-h-11 cursor-pointer rounded-full px-4 text-[0.95rem] text-code-dim hover:text-code-fg aria-pressed:bg-white/10 aria-pressed:font-bold aria-pressed:text-code-fg';
+
 /** Cards in a hand: each is a checkbox. Face up = included, face down = left out. */
 interface HandCard {
   name: string;
@@ -47,8 +52,16 @@ const handOf = (s: (typeof STACKS)[number]) => ({
     <div class="grid gap-3 md:grid-cols-3">
       {
         STACKS.map((s, i) => (
-          <label class="blueprint">
-            <input type="radio" name="stack" value={s.id} checked={i === 0} class="hidden-input" />
+          <label
+            class:list={[
+              'relative flex cursor-pointer flex-col gap-[0.35rem] rounded-card border-[1.5px] border-edge px-5 pt-[1.1rem] pb-[1.2rem] transition-colors hover:border-ink',
+              'has-checked:border-ink has-checked:bg-card has-checked:shadow-card',
+              // The chosen blueprint gets the trump pip, like the current nav item
+              'has-checked:after:absolute has-checked:after:top-[1.1rem] has-checked:after:right-[1.1rem] has-checked:after:aspect-square has-checked:after:w-[0.55rem] has-checked:after:rotate-45 has-checked:after:bg-trump',
+              'has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-trump',
+            ]}
+          >
+            <input type="radio" name="stack" value={s.id} checked={i === 0} class={HIDDEN_INPUT} />
             <span class="display text-[1.9rem]">{s.name}</span>
             <span class="text-[0.95rem] text-ink-soft">{s.tagline}</span>
           </label>
@@ -73,16 +86,27 @@ const handOf = (s: (typeof STACKS)[number]) => ({
                   <legend class="mb-3 font-bold text-ink-soft">{group.legend}</legend>
                   <div class="grid grid-cols-[repeat(auto-fill,minmax(6.4rem,1fr))] gap-3">
                     {group.cards.map((c) => (
-                      <label class="mini">
-                        <input type="checkbox" {...c.attr} checked={c.on} class="hidden-input" />
-                        <span class="mini-inner">
-                          <span class="pc mini-face" data-suit={c.suit}>
-                            <Suit suit={c.suit} class="pc-corner" />
-                            <span class="display mini-name">{c.name.split('/').map((part, i) => (i ? <><wbr />/{part}</> : part))}</span>
+                      <label class="mini group relative block cursor-pointer rounded-xl perspective-[900px] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-trump">
+                        <input type="checkbox" {...c.attr} checked={c.on} class={HIDDEN_INPUT} />
+                        <span class="grid transform-3d group-not-has-checked:rotate-y-180 motion-safe:transition-transform motion-safe:duration-[450ms] motion-safe:ease-[cubic-bezier(0.3,0.7,0.2,1)]">
+                          <span
+                            class="pc justify-end gap-1 rounded-xl px-3 py-[0.8rem] backface-hidden [grid-area:1/1]"
+                            data-suit={c.suit}
+                          >
+                            <Suit suit={c.suit} class="pc-corner top-[0.55rem] left-[0.55rem] w-[0.9rem]" />
+                            <span class="display text-xl leading-none wrap-break-word">
+                              {c.name.split('/').map((part, i) => (i ? <><wbr />/{part}</> : part))}
+                            </span>
                             <span class="suit-ink text-[0.8rem] font-bold">{c.kind}</span>
                           </span>
-                          <span class="card-back mini-back" aria-hidden="true">
-                            <span class="mini-band">{c.name}</span>
+                          <span
+                            class="card-back grid rotate-y-180 place-items-center rounded-xl p-2 backface-hidden [grid-area:1/1]"
+                            aria-hidden="true"
+                          >
+                            {/* A paper band on the back keeps a face-down card identifiable */}
+                            <span class="max-w-full rounded-sm bg-card px-[0.45rem] py-[0.2rem] text-center text-[0.78rem] text-ink-soft wrap-anywhere">
+                              {c.name}
+                            </span>
                           </span>
                         </span>
                       </label>
@@ -99,8 +123,8 @@ const handOf = (s: (typeof STACKS)[number]) => ({
     <div class="code-panel flex min-w-0 flex-col lg:sticky lg:top-4">
       <div class="flex flex-wrap items-center gap-2 border-b border-white/10 p-2.5">
         <div role="group" aria-label="Output format" class="flex gap-1">
-          <button type="button" data-mode="prompt" aria-pressed="true" class="mode-btn">AI prompt</button>
-          <button type="button" data-mode="guide" aria-pressed="false" class="mode-btn">Manual guide</button>
+          <button type="button" data-mode="prompt" aria-pressed="true" class={MODE_BTN}>AI prompt</button>
+          <button type="button" data-mode="guide" aria-pressed="false" class={MODE_BTN}>Manual guide</button>
         </div>
         <span class="flex-1"></span>
         <button type="button" id="copy-output" class="btn btn-primary min-h-11 px-5 text-[0.95rem]">Copy prompt</button>
@@ -115,132 +139,6 @@ const handOf = (s: (typeof STACKS)[number]) => ({
   </div>
 </Layout>
 
-<style>
-  .blueprint {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    border: 1.5px solid var(--edge);
-    border-radius: 14px;
-    padding: 1.1rem 1.25rem 1.2rem;
-    cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s;
-  }
-
-  .blueprint:hover {
-    border-color: var(--ink);
-  }
-
-  .blueprint:has(:checked) {
-    border-color: var(--ink);
-    background: var(--card);
-    box-shadow: var(--card-shadow);
-  }
-
-  /* The chosen blueprint gets the trump pip, like the current nav item */
-  .blueprint:has(:checked)::after {
-    content: '';
-    position: absolute;
-    top: 1.1rem;
-    right: 1.1rem;
-    width: 0.55rem;
-    aspect-ratio: 1;
-    rotate: 45deg;
-    background: var(--trump);
-  }
-
-  .blueprint:has(:focus-visible),
-  .mini:has(:focus-visible) {
-    outline: 2px solid var(--trump);
-    outline-offset: 3px;
-  }
-
-  .mini {
-    position: relative;
-    display: block;
-    border-radius: 12px;
-    perspective: 900px;
-    cursor: pointer;
-  }
-
-  .mini-inner {
-    display: grid;
-    transform-style: preserve-3d;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .mini-inner {
-      transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
-    }
-  }
-
-  .mini:not(:has(:checked)) .mini-inner {
-    transform: rotateY(180deg);
-  }
-
-  .mini-face,
-  .mini-back {
-    grid-area: 1 / 1;
-    backface-visibility: hidden;
-    border-radius: 12px;
-  }
-
-  .mini-face {
-    justify-content: flex-end;
-    gap: 0.25rem;
-    padding: 0.8rem 0.75rem;
-  }
-
-  .mini-face :global(.pc-corner) {
-    inset: 0.55rem auto auto 0.55rem;
-    width: 0.9rem;
-  }
-
-  .mini-name {
-    font-size: 1.25rem;
-    line-height: 1;
-    overflow-wrap: break-word;
-  }
-
-  .mini-back {
-    display: grid;
-    place-items: center;
-    padding: 0.5rem;
-    transform: rotateY(180deg);
-  }
-
-  /* A paper band on the back keeps a face-down card identifiable */
-  .mini-band {
-    max-width: 100%;
-    border-radius: 4px;
-    background: var(--card);
-    padding: 0.2rem 0.45rem;
-    color: var(--ink-soft);
-    font-size: 0.78rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .mode-btn {
-    min-height: 2.75rem;
-    border-radius: 999px;
-    padding-inline: 1rem;
-    color: var(--code-dim);
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-
-  .mode-btn:hover {
-    color: var(--code-fg);
-  }
-
-  .mode-btn[aria-pressed='true'] {
-    background: rgb(255 255 255 / 0.1);
-    color: var(--code-fg);
-    font-weight: 700;
-  }
-</style>
 
 <script>
   import { STACKS, type SkillId } from '../data/stack';

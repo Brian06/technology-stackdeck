@@ -13,6 +13,10 @@ const chips = CATEGORIES.map((c) => ({
   count: TECH.filter((t) => t.category === c).length,
 }));
 
+/** Suit filter chip; the pressed one is inked solid. */
+const CHIP =
+  'group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-edge px-4 text-[0.95rem] transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-table';
+
 const description =
   'My favorite frameworks, styling tools, state libraries, testing tools and AI agent skills, with what each one is best for and how to install it.';
 
@@ -50,7 +54,9 @@ const jsonLd = [
     lede="Every category is a suit. Agent skills are the trumps: they pair with the tools that list them."
   >
     <search class="w-full sm:w-auto sm:flex-[0_1_22rem]">
-      <label class="search-field">
+      <label
+        class="flex min-h-12 items-center gap-[0.65rem] border-b-2 border-ink px-1 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-trump"
+      >
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
         </svg>
@@ -68,14 +74,14 @@ const jsonLd = [
   </PageHeader>
 
   <div role="group" aria-label="Filter by suit" class="mt-10 flex flex-wrap gap-2">
-    <button type="button" data-cat="All" aria-pressed="true" class="suit-chip">
-      All <span class="text-ink-soft">{TECH.length}</span>
+    <button type="button" data-cat="All" aria-pressed="true" class={CHIP}>
+      All <span class="text-ink-soft group-aria-pressed:text-inherit">{TECH.length}</span>
     </button>
     {
       chips.map((c) => (
-        <button type="button" data-cat={c.value} aria-pressed="false" class="suit-chip" data-suit={c.suit}>
-          <Suit suit={c.suit} class="suit-ink size-4" />
-          {c.label} <span class="text-ink-soft">{c.count}</span>
+        <button type="button" data-cat={c.value} aria-pressed="false" class={CHIP} data-suit={c.suit}>
+          <Suit suit={c.suit} class="suit-ink size-4 group-aria-pressed:text-table" />
+          {c.label} <span class="text-ink-soft group-aria-pressed:text-inherit">{c.count}</span>
         </button>
       ))
     }
@@ -102,61 +108,6 @@ const jsonLd = [
   </div>
 </Layout>
 
-<style>
-  .search-field {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    gap: 0.65rem;
-    border-bottom: 2px solid var(--ink);
-    padding-inline: 0.25rem;
-  }
-
-  .search-field:focus-within {
-    outline: 2px solid var(--trump);
-    outline-offset: 4px;
-  }
-
-  .suit-chip {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.5rem;
-    border: 1.5px solid var(--edge);
-    border-radius: 999px;
-    padding-inline: 1rem;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s;
-  }
-
-  .suit-chip:is([data-suit='styling'], [data-suit='testing']) {
-    --suit: var(--suit-b);
-  }
-
-  .suit-chip[data-suit='skill'] {
-    --suit: var(--trump);
-  }
-
-  .suit-chip:hover {
-    border-color: var(--ink);
-  }
-
-  .suit-chip[aria-pressed='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--table);
-    font-weight: 700;
-  }
-
-  .suit-chip[aria-pressed='true'] :global(.suit-ink) {
-    color: var(--table);
-  }
-
-  .suit-chip[aria-pressed='true'] span {
-    color: inherit;
-  }
-</style>
 
 <script>
   const input = document.querySelector<HTMLInputElement>('#tech-search')!;

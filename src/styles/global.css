@@ -42,6 +42,8 @@
   --display-weight: 800;
   --display-case: none;
   --theme-color: light-dark(#dfe5dc, #1d1f22);
+  /* Tick mask for the study-list checkbox */
+  --icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
 }
 
 [data-theme='light'] {
@@ -78,7 +80,10 @@
   --display-weight: 400;
 }
 
-/* Expose tokens to Tailwind: bg-card, text-ink-soft, font-display… */
+/* `neon:` styles an element only under the neon theme, e.g. `neon:text-[3rem]`. */
+@custom-variant neon (&:where([data-theme='neon'], [data-theme='neon'] *));
+
+/* Expose tokens to Tailwind: bg-card, text-ink-soft, font-display, rounded-card, animate-deal… */
 @theme inline {
   --color-table: var(--table);
   --color-rail: var(--rail);
@@ -100,6 +105,21 @@
   --font-display: var(--display);
 
   --shadow-card: var(--card-shadow);
+  --radius-card: 14px;
+
+  /* The hero hand is dealt once, on load; each card reads its slot from --i. */
+  --animate-deal: deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.15s + var(--i) * 0.09s) both;
+
+  @keyframes deal {
+    from {
+      rotate: 0deg;
+      translate: 0 2.5rem;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------------ */
@@ -150,6 +170,11 @@
 
 /* ------------------------------------------------------------------------ */
 /* Shared pieces                                                            */
+/*                                                                          */
+/* Markup uses Tailwind utilities. Only what several pages share, or what   */
+/* utilities can't express cleanly (layered backgrounds, the neon foil),    */
+/* lives here as a component class, so a utility in the markup can still    */
+/* override it.                                                             */
 /* ------------------------------------------------------------------------ */
 
 @layer components {
@@ -166,26 +191,34 @@
     line-height: 1.02;
   }
 
-  /* The card itself. Category = suit; suit decides the ink. */
-  .pc {
+  /* Category = suit; suit decides the ink (.suit-ink). Used by cards and filter chips. */
+  [data-suit] {
     --suit: var(--suit-a);
+  }
+
+  [data-suit='styling'],
+  [data-suit='testing'] {
+    --suit: var(--suit-b);
+  }
+
+  [data-suit='skill'] {
+    --suit: var(--trump);
+  }
+
+  /* The card itself */
+  .pc {
     position: relative;
     display: flex;
     flex-direction: column;
     aspect-ratio: 5 / 7;
     border: 1px solid var(--edge);
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     background: var(--card);
     color: var(--ink);
     box-shadow: var(--card-shadow);
   }
 
-  .pc:is([data-suit='styling'], [data-suit='testing']) {
-    --suit: var(--suit-b);
-  }
-
   .pc[data-suit='skill'] {
-    --suit: var(--trump);
     /* Trumps carry an inner frame, like a court card. */
     box-shadow:
       inset 0 0 0 6px var(--card),
@@ -230,7 +263,7 @@
   /* Card back: a fine lattice inside a frame. */
   .card-back {
     border: 1px solid var(--edge);
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     background:
       repeating-linear-gradient(45deg, var(--back-line) 0 1px, transparent 1px 7px),
       repeating-linear-gradient(-45deg, var(--back-line) 0 1px, transparent 1px 7px),
@@ -252,7 +285,7 @@
 
   /* Code panels (prompt output, .zshrc) */
   .code-panel {
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     background: var(--code-bg);
     color: var(--code-fg);
     color-scheme: dark;
@@ -292,13 +325,14 @@
     color: var(--table);
   }
 
-  /* Visually hidden but focusable inputs whose label is the control */
-  .hidden-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
+  /* Study-list flashcard: a ruled index card, red header line then faint blue rules */
+  .flashcard {
+    --rule: color-mix(in srgb, var(--trump) 22%, transparent);
+    background:
+      linear-gradient(var(--suit-b), var(--suit-b)) 0 2.25rem / 100% 1.5px no-repeat,
+      repeating-linear-gradient(transparent 0 1.85rem, var(--rule) 1.85rem calc(1.85rem + 1px)) 0 2.3rem / 100% 100%
+        no-repeat,
+      var(--card);
   }
 }
 

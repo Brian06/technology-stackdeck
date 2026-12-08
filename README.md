@@ -40,6 +40,16 @@ src/
 └── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
 ```
 
+## Styling
+
+Styles are Tailwind CSS v4 utilities written in the markup. Components have no `<style>` blocks.
+
+- **Tokens:** colours, fonts, the card radius, the card shadow and the `deal` animation are CSS variables in `src/styles/global.css`, exposed to Tailwind through `@theme` (`bg-card`, `text-ink-soft`, `font-display`, `rounded-card`, `shadow-card`, `animate-deal`).
+- **Themes:** dark and light share one token set through `light-dark()`. Neon overrides the tokens under `[data-theme='neon']`. For a one-off neon tweak, use the custom `neon:` variant, e.g. `neon:text-[3rem]`.
+- **Shared component classes:** a few pieces stay in `@layer components` in `global.css`: `.display`, `.pc` (the card), `.suit-ink`, `.card-back`, `.code-panel`, `.btn` and the `.flashcard` paper. They are shared across pages, or use layered backgrounds and the neon foil, which read badly as utilities. Utilities in the markup override them.
+- **Long class lists:** split them with `class:list` into commented groups, or keep them in a constant in the frontmatter when an element repeats (`CHIP`, `MODE_BTN`).
+- **Hooks:** `flashcard`, `mini` and `fan` are kept as class names because the tests select on them.
+
 ## Unit tests
 
 Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config (`vitest.config.ts`), so `.astro` components render with the Container API.
@@ -55,7 +65,7 @@ Coverage counts every `.ts` and `.astro` file in `src/` and must stay at 80% or 
 
 ## End-to-end tests
 
-End-to-end tests live in `tests/e2e/` and run with Playwright against the production build (`astro build` + `astro preview` on port 4399). Run `pnpm exec playwright install` once to download the browsers.
+End-to-end tests live in `tests/e2e/` and run with Playwright against the production build (`astro build` + `astro preview` on port 4399; set `E2E_PORT` to change it, and `SKIP_BUILD=1` to reuse an existing `dist/`). Run `pnpm exec playwright install` once to download the browsers.
 
 - **Projects:** behaviour tests run in Chromium, Firefox, WebKit and a Pixel 7 viewport. The axe accessibility scan (WCAG 2.2 AA, every page in every theme) runs once in its own `a11y` project.
 - **Specs:** `navigation`, `theme`, `technologies`, `stacks`, `study` and `accessibility`.
@@ -67,6 +77,20 @@ End-to-end tests live in `tests/e2e/` and run with Playwright against the produc
 
 - **Type-check and unit tests:** `pnpm check` and `pnpm test:coverage`, with a coverage table in the run summary and the HTML report as an artifact.
 - **End-to-end tests:** builds the site and runs Playwright. Browsers are cached per Playwright version. The HTML report is uploaded on every run, and traces and screenshots are uploaded when a test fails.
+
+## Agent workflow
+
+The project rules for coding agents are in `AGENTS.md`. `CLAUDE.md` imports them and adds the Claude Code specifics.
+
+In Claude Code, `/work-issue <number>` takes a GitHub issue all the way to a draft PR:
+
+1. Creates a `<type>/<N>-<slug>` branch.
+2. Implements the change with tests.
+3. Runs four read-only reviewer agents in parallel: code review; QA (every test suite, functional checks, and a visual diff of every page × theme × viewport against `main`); accessibility (WCAG 2.2 AA); and security.
+4. Fixes what they find.
+5. Opens a draft PR that closes the issue.
+
+The skill and agents live in `.agents/custom/` (see its README) and are symlinked into `.claude/`. Third-party skills installed from `skills-lock.json` are in `.agents/skills/`.
 
 ## Notes
 
