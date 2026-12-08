@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4399;
+// E2E_PORT lets parallel runs (e.g. the review agents) use separate preview servers.
+const PORT = Number(process.env.E2E_PORT ?? 4399);
 const isCI = !!process.env.CI;
 
 /**
