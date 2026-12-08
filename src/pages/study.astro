@@ -16,7 +16,12 @@ const description =
   >
     <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-[0_1_18rem]">
       <label id="study-label" for="study-bar" class="font-bold">{learned} of {STUDY.length} learned</label>
-      <progress id="study-bar" max={STUDY.length} value={learned}></progress>
+      <progress
+        id="study-bar"
+        max={STUDY.length}
+        value={learned}
+        class="h-3 w-full appearance-none overflow-clip rounded-full border-0 bg-rail [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-trump [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-trump [&::-webkit-progress-value]:transition-[inline-size] [&::-webkit-progress-value]:duration-300"
+      ></progress>
     </div>
   </PageHeader>
 
@@ -24,11 +29,27 @@ const description =
     {
       STUDY.map((item) => (
         <li>
-          <label class="flashcard">
-            <input type="checkbox" data-study checked={item.done} class="check" />
-            <span class="topic display">{item.topic}</span>
+          <label class="flashcard group relative grid aspect-[5/3] cursor-pointer grid-cols-[1fr_auto] grid-rows-[1fr_auto] gap-x-4 gap-y-[0.6rem] overflow-hidden rounded-md border border-edge pt-12 pr-5 pb-[1.1rem] pl-6 shadow-card has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-trump">
+            <input
+              type="checkbox"
+              data-study
+              checked={item.done}
+              class:list={[
+                'absolute top-[0.55rem] right-3 m-0 grid aspect-square w-[1.35rem] cursor-pointer appearance-none place-content-center rounded-sm border-2 border-ink',
+                'checked:border-trump checked:bg-trump focus-visible:outline-none',
+                // The tick is a mask, so it takes the theme's ink (and the system colour in forced-colors mode)
+                'before:aspect-square before:w-[0.85rem] before:scale-0 before:bg-trump-ink before:[mask:var(--icon-check)_no-repeat_center/contain] checked:before:scale-100 forced-colors:before:bg-[CanvasText] motion-safe:before:[transition:scale_0.15s_ease]',
+              ]}
+            />
+            <span class="display col-start-1 text-[1.85rem] leading-[1.02] group-has-checked:text-ink-soft">{item.topic}</span>
             <span class="col-start-1 row-start-2 text-sm text-ink-soft">{item.tag}</span>
-            <span class="stamp" aria-hidden="true">Learned</span>
+            {/* The rubber stamp lands when a card is ticked */}
+            <span
+              class="pointer-events-none absolute right-4 bottom-[1.1rem] -rotate-9 scale-160 rounded-md border-[2.5px] border-trump px-[0.6rem] py-[0.1rem] font-display text-[1.4rem] text-trump opacity-0 [font-weight:var(--display-weight)] group-has-checked:scale-100 group-has-checked:opacity-90 motion-safe:[transition:opacity_0.12s,scale_0.25s_cubic-bezier(0.3,1.6,0.5,1)]"
+              aria-hidden="true"
+            >
+              Learned
+            </span>
           </label>
         </li>
       ))
@@ -36,148 +57,6 @@ const description =
   </ul>
 </Layout>
 
-<style>
-  /* Ruled index cards: a red header line, then faint blue rules */
-  .flashcard {
-    --rule: color-mix(in srgb, var(--trump) 22%, transparent);
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: 1fr auto;
-    gap: 0.6rem 1rem;
-    aspect-ratio: 5 / 3;
-    overflow: hidden;
-    border: 1px solid var(--edge);
-    border-radius: 6px;
-    padding: 3rem 1.25rem 1.1rem 1.5rem;
-    background:
-      linear-gradient(var(--suit-b), var(--suit-b)) 0 2.25rem / 100% 1.5px no-repeat,
-      repeating-linear-gradient(transparent 0 1.85rem, var(--rule) 1.85rem calc(1.85rem + 1px)) 0 2.3rem / 100% 100%
-        no-repeat,
-      var(--card);
-    box-shadow: var(--card-shadow);
-    cursor: pointer;
-  }
-
-  .flashcard:has(:focus-visible) {
-    outline: 2px solid var(--trump);
-    outline-offset: 3px;
-  }
-
-  .topic {
-    grid-column: 1;
-    font-size: 1.85rem;
-    line-height: 1.02;
-  }
-
-  .flashcard:has(:checked) .topic {
-    color: var(--ink-soft);
-  }
-
-  .check {
-    --check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
-    position: absolute;
-    top: 0.55rem;
-    right: 0.75rem;
-    display: grid;
-    place-content: center;
-    width: 1.35rem;
-    aspect-ratio: 1;
-    margin: 0;
-    appearance: none;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  .check::before {
-    content: '';
-    width: 0.85rem;
-    aspect-ratio: 1;
-    background: var(--trump-ink);
-    mask: var(--check) no-repeat center / contain;
-    scale: 0;
-  }
-
-  .check:checked {
-    border-color: var(--trump);
-    background: var(--trump);
-  }
-
-  .check:checked::before {
-    scale: 1;
-  }
-
-  .check:focus-visible {
-    outline: none;
-  }
-
-  @media (forced-colors: active) {
-    .check::before {
-      background: CanvasText;
-    }
-  }
-
-  /* The rubber stamp lands when a card is ticked */
-  .stamp {
-    position: absolute;
-    right: 1rem;
-    bottom: 1.1rem;
-    rotate: -9deg;
-    border: 2.5px solid var(--trump);
-    border-radius: 6px;
-    padding: 0.1rem 0.6rem;
-    color: var(--trump);
-    font-family: var(--display);
-    font-weight: var(--display-weight);
-    font-size: 1.4rem;
-    opacity: 0;
-    scale: 1.6;
-    pointer-events: none;
-  }
-
-  .flashcard:has(:checked) .stamp {
-    opacity: 0.9;
-    scale: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .check::before {
-      transition: scale 0.15s ease;
-    }
-
-    .stamp {
-      transition:
-        opacity 0.12s,
-        scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-  }
-
-  progress {
-    width: 100%;
-    height: 0.75rem;
-    appearance: none;
-    border: 0 solid;
-    border-radius: 999px;
-    overflow: clip;
-    background: var(--rail);
-  }
-
-  progress::-webkit-progress-bar {
-    background: transparent;
-  }
-
-  progress::-webkit-progress-value {
-    background: var(--trump);
-    border-radius: 999px;
-    transition: inline-size 0.3s;
-  }
-
-  progress::-moz-progress-bar {
-    background: var(--trump);
-    border-radius: 999px;
-  }
-</style>
 
 <script>
   import { readJSON, writeJSON, STUDY_KEY } from '../lib/storage';

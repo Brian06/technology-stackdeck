@@ -40,6 +40,16 @@ src/
 └── pages/                # /, /technologies, /stacks, /setup, /study, 404, robots.txt
 ```
 
+## Styling
+
+Styles are Tailwind CSS v4 utilities written in the markup. Components have no `<style>` blocks.
+
+- **Tokens:** colours, fonts, the card radius, the card shadow and the `deal` animation are CSS variables in `src/styles/global.css`, exposed to Tailwind through `@theme` (`bg-card`, `text-ink-soft`, `font-display`, `rounded-card`, `shadow-card`, `animate-deal`).
+- **Themes:** dark and light share one token set through `light-dark()`. Neon overrides the tokens under `[data-theme='neon']`. For a one-off neon tweak, use the custom `neon:` variant, e.g. `neon:text-[3rem]`.
+- **Shared component classes:** a few pieces stay in `@layer components` in `global.css`: `.display`, `.pc` (the card), `.suit-ink`, `.card-back`, `.code-panel`, `.btn` and the `.flashcard` paper. They are shared across pages, or use layered backgrounds and the neon foil, which read badly as utilities. Utilities in the markup override them.
+- **Long class lists:** split them with `class:list` into commented groups, or keep them in a constant in the frontmatter when an element repeats (`CHIP`, `MODE_BTN`).
+- **Hooks:** `flashcard`, `mini` and `fan` are kept as class names because the tests select on them.
+
 ## Unit tests
 
 Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config (`vitest.config.ts`), so `.astro` components render with the Container API.
