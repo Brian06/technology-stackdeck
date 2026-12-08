@@ -6,7 +6,7 @@ import { CATEGORIES, STACKS, STUDY, TECH, TOOLS } from '../data/stack';
 const learned = STUDY.filter((s) => s.done).length;
 
 // The hero hand: one card from each suit, with the trump dealt last so it lands on top.
-const HAND = ['Astro', 'Tailwind CSS', 'Zustand', 'Playwright', 'Biome', 'SEO skill'];
+const HAND = ['Astro', 'Tailwind CSS', 'Zustand', 'Playwright', 'Biome', 'SEO audit skill'];
 const hand = HAND.map((name) => TECH.find((t) => t.name === name)!);
 
 const sections = [

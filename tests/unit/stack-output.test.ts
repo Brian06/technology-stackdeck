@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STACKS, SKILLS, type SkillId, type Stack } from '../../src/data/stack';
+import { STACKS, SKILLS, skillCmd, type SkillId, type Stack } from '../../src/data/stack';
 import { buildStackOutput, defaultSelection, type Selection } from '../../src/lib/stack-output';
 
 const stackById = (id: string): Stack => {
@@ -26,7 +26,7 @@ describe('defaultSelection', () => {
   it('leaves out items that are off by default', () => {
     const sel = defaultSelection(seo);
     expect(sel.tech.has('Vitest')).toBe(false);
-    expect(sel.skills.has('a11y')).toBe(false);
+    expect(sel.skills.has('accessibility')).toBe(false);
   });
 });
 
@@ -39,13 +39,14 @@ describe('buildStackOutput: AI prompt', () => {
 
   it('lists exactly the selected technologies, in stack order, with their kind', () => {
     const out = buildStackOutput(seo, select(['Biome', 'Astro'], []), 'prompt');
-    const listed = out.split('\n').filter((l) => l.startsWith('- '));
+    const stackSection = out.slice(out.indexOf('Use exactly this stack'), out.indexOf('\n\nSteps:'));
+    const listed = stackSection.split('\n').filter((l) => l.startsWith('- '));
     expect(listed).toEqual(['- Astro (framework)', '- Biome (tooling)']);
   });
 
   it('names the selected skills before writing code', () => {
-    const out = buildStackOutput(seo, select(['Astro'], ['seo', 'web']), 'prompt');
-    expect(out).toContain(`load these skills: ${SKILLS.seo.name}, ${SKILLS.web.name}.`);
+    const out = buildStackOutput(seo, select(['Astro'], ['astro', 'seo-audit']), 'prompt');
+    expect(out).toContain(`load these skills: ${SKILLS.astro.name}, ${SKILLS['seo-audit'].name}.`);
   });
 
   it('omits the skills line when no skill is selected', () => {
@@ -73,26 +74,40 @@ describe('buildStackOutput: AI prompt', () => {
       - @astrojs/sitemap (seo)
       - Biome (tooling)
 
-      Before writing code, load these skills: SEO skill, Modern web skill.
+      Before writing code, load these skills: Astro skill, SEO audit skill, Core Web Vitals skill, Tailwind design system skill, Frontend design skill.
 
       Steps:
       1. Scaffold the project and install everything above.
       2. Enable TypeScript strict mode and set up lint + format.
       3. Add light and dark theme tokens.
       4. Skip tests for now.
-      5. Show me the folder tree and the commands to run it."
+      5. Show me the folder tree and the commands to run it.
+
+      Check the official docs when unsure:
+      - Astro: https://docs.astro.build
+      - React islands: https://docs.astro.build/en/guides/integrations-guide/react/
+      - Tailwind CSS: https://tailwindcss.com/docs
+      - shadcn/ui: https://ui.shadcn.com/docs
+      - @astrojs/sitemap: https://docs.astro.build/en/guides/integrations-guide/sitemap/
+      - Biome: https://biomejs.dev/guides/getting-started/"
     `);
+  });
+
+  it('links the docs of exactly the selected technologies', () => {
+    const out = buildStackOutput(seo, select(['Astro'], []), 'prompt');
+    expect(out).toMatch(/Check the official docs when unsure:\n- Astro: https:\/\/docs\.astro\.build$/);
   });
 });
 
 describe('buildStackOutput: manual guide', () => {
   it('installs skills first, then scaffolds, then runs', () => {
-    const out = buildStackOutput(dyn, select(['React + Vite', 'Zustand'], ['test']), 'guide');
+    const out = buildStackOutput(dyn, select(['React + Vite', 'Zustand'], ['vitest']), 'guide');
     expect(out).toBe(
       [
-        `# 1. Install agent skills\n${SKILLS.test.cmd}`,
+        '# 1. Install agent skills\nnpx skills add antfu/skills --skill vitest',
         '# 2. Scaffold & install\nnpm create vite@latest my-app -- --template react-ts\nnpm i zustand',
         '# 3. Run it\nnpm run dev',
+        '# Docs\n# React + Vite: https://vite.dev/guide/\n# Zustand: https://zustand.docs.pmnd.rs/',
       ].join('\n\n'),
     );
   });
@@ -100,7 +115,22 @@ describe('buildStackOutput: manual guide', () => {
   it('renumbers the steps when no skill is selected', () => {
     const out = buildStackOutput(dyn, select(['Zustand'], []), 'guide');
     expect(out).not.toContain('Install agent skills');
-    expect(out).toMatch(/^# 1\. Scaffold & install\nnpm i zustand\n\n# 2\. Run it\nnpm run dev$/);
+    expect(out).toMatch(/^# 1\. Scaffold & install\nnpm i zustand\n\n# 2\. Run it\nnpm run dev\n\n# Docs\n/);
+  });
+
+  it('installs every selected skill with the skills CLI', () => {
+    const out = buildStackOutput(seo, defaultSelection(seo), 'guide');
+    for (const s of seo.skills) expect(out.includes(skillCmd(s.id))).toBe(s.on);
+  });
+
+  it('keeps the docs block commented, so the guide pastes into a shell', () => {
+    const out = buildStackOutput(seo, defaultSelection(seo), 'guide');
+    const docs = out.slice(out.indexOf('# Docs'));
+    for (const line of docs.split('\n')) expect(line).toMatch(/^# /);
+  });
+
+  it('leaves out the docs block when nothing is selected', () => {
+    expect(buildStackOutput(seo, select([], []), 'guide')).not.toContain('# Docs');
   });
 
   it('uses each selected item’s own install command', () => {
