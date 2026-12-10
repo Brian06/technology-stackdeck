@@ -15,12 +15,6 @@ export const SITE = {
   repo: 'dotstack',
   dotfilesUrl: '[YOUR_DOTFILES_URL]',
   editor: '[YOUR EDITOR]',
-  skillRepos: {
-    seo: '[SEO_SKILL_REPO]',
-    web: '[WEB_SKILL_REPO]',
-    test: '[TEST_SKILL_REPO]',
-    a11y: '[A11Y_SKILL_REPO]',
-  },
 } as const;
 
 export const NAV = [

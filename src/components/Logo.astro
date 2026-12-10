@@ -1,0 +1,43 @@
+---
+import { siAstro, siBiome, siNextdotjs, siPnpm, siReact, siShadcnui, siTailwindcss, siTanstack, siVitest, siZod } from 'simple-icons';
+import Suit from './Suit.astro';
+import { suitOf, type LogoId, type Tech } from '../data/stack';
+
+interface Props {
+  tech: Tech;
+  class?: string;
+}
+
+const { tech, class: className } = Astro.props;
+
+/** Monochrome brand marks from Simple Icons (CC0). They print in the card's suit ink, not brand colours. */
+const LOGOS: Record<LogoId, { path: string }> = {
+  astro: siAstro,
+  nextjs: siNextdotjs,
+  react: siReact,
+  tailwindcss: siTailwindcss,
+  shadcnui: siShadcnui,
+  tanstack: siTanstack,
+  zod: siZod,
+  biome: siBiome,
+  vitest: siVitest,
+  pnpm: siPnpm,
+};
+
+/** Every agent skill shares one emblem: a spark, the trump's mark. */
+const SKILL_EMBLEM =
+  'M10 6c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8zM19 1.5c.3 1.9 1.6 3.2 3.5 3.5-1.9.3-3.2 1.6-3.5 3.5-.3-1.9-1.6-3.2-3.5-3.5 1.9-.3 3.2-1.6 3.5-3.5z';
+
+const path = tech.category === 'Skill' ? SKILL_EMBLEM : tech.logo ? LOGOS[tech.logo].path : undefined;
+const kind = tech.category === 'Skill' ? 'skill' : tech.logo ? 'brand' : 'suit';
+---
+
+{
+  path ? (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={className} data-logo={kind}>
+      <path d={path} />
+    </svg>
+  ) : (
+    <Suit suit={suitOf(tech.category)} class={className} />
+  )
+}

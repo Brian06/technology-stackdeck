@@ -1,4 +1,4 @@
-import { SKILLS, type Stack, type SkillId } from '../data/stack';
+import { SKILLS, skillCmd, type Stack, type SkillId } from '../data/stack';
 
 export type OutputMode = 'prompt' | 'guide';
 
@@ -20,7 +20,8 @@ export const defaultSelection = (stack: Stack): Selection => ({
  */
 export function buildStackOutput(stack: Stack, sel: Selection, mode: OutputMode): string {
   const tech = stack.tech.filter((t) => sel.tech.has(t.name));
-  const skills = stack.skills.filter((s) => sel.skills.has(s.id)).map((s) => SKILLS[s.id]);
+  const skillIds = stack.skills.filter((s) => sel.skills.has(s.id)).map((s) => s.id);
+  const skills = skillIds.map((id) => SKILLS[id]);
 
   if (mode === 'prompt') {
     const hasTest = tech.some((t) => t.kind === 'testing');
@@ -37,19 +38,22 @@ export function buildStackOutput(stack: Stack, sel: Selection, mode: OutputMode)
     lines.push(
       '',
       'Steps:',
-      '1. Scaffold the project and install everything above.',
+      '1. Scaffold the project with pnpm and install everything above.',
       '2. Enable TypeScript strict mode and set up lint + format.',
       '3. Add light and dark theme tokens.',
       `4. ${hasTest ? 'Add one example test per test tool and an npm script for each.' : 'Skip tests for now.'}`,
       '5. Show me the folder tree and the commands to run it.',
     );
+    if (tech.length) lines.push('', 'Check the official docs when unsure:', ...tech.map((t) => `- ${t.name}: ${t.docs}`));
     return lines.join('\n');
   }
 
   let step = 1;
   const blocks: string[] = [];
-  if (skills.length) blocks.push(`# ${step++}. Install agent skills\n${skills.map((s) => s.cmd).join('\n')}`);
+  if (skillIds.length) blocks.push(`# ${step++}. Install agent skills\n${skillIds.map(skillCmd).join('\n')}`);
   blocks.push(`# ${step++}. Scaffold & install\n${tech.map((t) => t.cmd).join('\n')}`);
-  blocks.push(`# ${step}. Run it\nnpm run dev`);
+  blocks.push(`# ${step}. Run it\npnpm dev`);
+  // Commented out, so the whole guide still pastes into a shell.
+  if (tech.length) blocks.push(`# Docs\n${tech.map((t) => `# ${t.name}: ${t.docs}`).join('\n')}`);
   return blocks.join('\n\n');
 }

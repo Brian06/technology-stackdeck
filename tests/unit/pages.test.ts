@@ -9,7 +9,7 @@ import Stacks from '../../src/pages/stacks.astro';
 import Setup from '../../src/pages/setup.astro';
 import Study from '../../src/pages/study.astro';
 import NotFound from '../../src/pages/404.astro';
-import { STACKS, STUDY, TECH, TOOLS } from '../../src/data/stack';
+import { SKILL_IDS, STACKS, STUDY, TECH, TOOLS } from '../../src/data/stack';
 import { buildStackOutput, defaultSelection } from '../../src/lib/stack-output';
 import { SITE } from '../../src/site.config';
 
@@ -119,7 +119,7 @@ describe('Technologies page', () => {
     const html = decode(await render(Technologies, '/technologies/'));
     expect(count(html, /<button type="button" data-cat=/g)).toBe(7);
     expect(html).toMatch(/data-cat="All" aria-pressed="true"/);
-    expect(html).toMatch(/Agent skills <span[^>]*>4<\/span>/);
+    expect(html).toMatch(new RegExp(`Agent skills <span[^>]*>${SKILL_IDS.length}</span>`));
   });
 
   it('publishes an ItemList and breadcrumbs in JSON-LD', async () => {
@@ -166,7 +166,7 @@ describe('Setup page', () => {
     const html = decode(await render(Setup, '/setup/'));
     for (const tool of TOOLS) {
       expect(html).toContain(`>${tool.label}</dt>`);
-      expect(html).toContain(`>${tool.value}</dd>`);
+      expect(html).toContain(tool.docs ? `href="${tool.docs}"` : `>${tool.value}</dd>`);
     }
     expect(html).toContain('eval "$(starship init zsh)"');
   });

@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.astro';
 import { TOOLS, ZSHRC } from '../data/stack';
 
 const description =
-  'My terminal setup: Ghostty, zsh with Starship, JetBrains Mono, fnm + pnpm, lazygit, fzf, ripgrep, zoxide, eza and bat, plus my .zshrc.';
+  'My terminal setup: Ghostty, zsh with Starship, JetBrains Mono, fnm, pnpm, Astro, lazygit, fzf, ripgrep, zoxide, eza and bat, plus my .zshrc.';
 ---
 
 <Layout title="Terminal & dotfiles" description={description}>
@@ -19,7 +19,20 @@ const description =
         TOOLS.map((tool) => (
           <>
             <dt class="border-t border-edge py-4 text-ink-soft">{tool.label}</dt>
-            <dd class="display border-t border-edge py-3 text-[1.9rem]">{tool.value}</dd>
+            <dd class="display border-t border-edge py-3 text-[1.9rem]">
+              {tool.docs ? (
+                <a
+                  href={tool.docs}
+                  rel="noopener"
+                  class="underline decoration-edge decoration-2 underline-offset-[0.18em] hover:text-trump hover:decoration-trump"
+                >
+                  {tool.value}
+                  <span class="sr-only"> docs</span>
+                </a>
+              ) : (
+                tool.value
+              )}
+            </dd>
           </>
         ))
       }

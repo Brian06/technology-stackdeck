@@ -49,6 +49,16 @@ test.describe('project stacks', () => {
     await expect(output(page)).not.toContainText('- Biome');
   });
 
+  test('each blueprint offers only the skills that fit its framework', async ({ page }) => {
+    const panel = page.locator('[data-stack-panel]:visible');
+    await expect(panel.getByRole('checkbox', { name: /^Astro agent skill/ })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: /React best practices/ })).toHaveCount(0);
+
+    await page.getByText('Frontend Full Dynamic').click();
+    await expect(panel.getByRole('checkbox', { name: /React best practices/ })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: /^Astro agent skill/ })).toHaveCount(0);
+  });
+
   test('switching blueprints shows that hand and its prompt', async ({ page }) => {
     await page.getByText('Frontend Full Dynamic').click();
     await expect(page.getByRole('radio', { name: /Frontend Full Dynamic/ })).toBeChecked();
@@ -64,7 +74,9 @@ test.describe('project stacks', () => {
     await expect(group.getByRole('button', { name: 'Manual guide' })).toHaveAttribute('aria-pressed', 'true');
     await expect(group.getByRole('button', { name: 'AI prompt' })).toHaveAttribute('aria-pressed', 'false');
     await expect(output(page)).toContainText('# 1. Install agent skills');
-    await expect(output(page)).toContainText('npm create astro@latest my-site');
+    await expect(output(page)).toContainText('pnpm dlx skills add astrolicious/agent-skills --skill astro');
+    await expect(output(page)).toContainText('pnpm create astro@latest my-site');
+    await expect(output(page)).toContainText('# Astro: https://docs.astro.build');
     await expect(page.getByRole('button', { name: 'Copy guide' })).toBeVisible();
   });
 

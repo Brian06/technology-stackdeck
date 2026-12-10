@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import Suit from './Suit.astro';
 import { SKILLS, suitOf, type Tech } from '../data/stack';
 
@@ -23,7 +24,7 @@ const name = tech.category === 'Skill' ? tech.name.replace(/ skill$/, '') : tech
   {
     variant === 'face' ? (
       <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
-        <Suit suit={suit} class="suit-ink w-[34%]" />
+        <Logo tech={tech} class="suit-ink w-[34%]" />
         <h3 class="face-name display text-[clamp(1.4rem,1rem+1.2vw,2rem)]">{name}</h3>
         <p class="face-name suit-ink text-sm font-bold">{suitLabel}</p>
       </div>
@@ -33,6 +34,7 @@ const name = tech.category === 'Skill' ? tech.name.replace(/ skill$/, '') : tech
           <h2 class="display text-[2.15rem]">{name}</h2>
           <p class="suit-ink mt-1.5 text-sm font-bold">{suitLabel}</p>
         </div>
+        <Logo tech={tech} class="suit-ink mx-auto my-1 size-14" />
         <p class="text-[0.95rem] leading-snug text-ink-soft">
           <span class="font-bold text-ink">Best for</span> {tech.bestFor}
         </p>
@@ -47,9 +49,20 @@ const name = tech.category === 'Skill' ? tech.name.replace(/ skill$/, '') : tech
             ))}
           </p>
         )}
-        <code class="mt-auto border-t border-dashed border-edge pt-3 font-mono text-[0.78rem] leading-relaxed [overflow-wrap:anywhere]">
-          {tech.cmd}
-        </code>
+        <div class="mt-auto flex flex-col gap-2 border-t border-dashed border-edge pt-3">
+          <code class="font-mono text-[0.78rem] leading-relaxed [overflow-wrap:anywhere]">{tech.cmd}</code>
+          <a
+            href={tech.docs}
+            rel="noopener"
+            aria-label={`Docs: ${name}${tech.category === 'Skill' ? ' skill' : ''}`}
+            class="inline-flex min-h-6 items-center gap-1 self-start text-sm font-bold underline decoration-edge underline-offset-4 hover:text-trump hover:decoration-trump"
+          >
+            Docs
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9"></path>
+            </svg>
+          </a>
+        </div>
       </div>
     )
   }

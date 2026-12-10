@@ -1,6 +1,8 @@
 import { test, expect } from './fixtures';
 
-const TOTAL = 16;
+import { SKILL_IDS, TECH } from '../../src/data/stack';
+
+const TOTAL = TECH.length;
 
 test.describe('technologies', () => {
   test.beforeEach(async ({ page }) => {
@@ -24,7 +26,7 @@ test.describe('technologies', () => {
     await expect(page).toHaveURL(/[?&]cat=Testing/);
 
     await filters(page).getByRole('button', { name: /^Agent skills/ }).click();
-    await expect(cards(page)).toHaveCount(4);
+    await expect(cards(page)).toHaveCount(SKILL_IDS.length);
     await expect(filters(page).getByRole('button', { name: /^Testing/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
@@ -32,7 +34,8 @@ test.describe('technologies', () => {
     const search = page.getByRole('searchbox', { name: 'Search technologies and skills' });
     await search.fill('e2e');
     await expect(cards(page)).toHaveCount(2);
-    await expect(page.getByRole('heading', { name: 'Playwright' })).toBeVisible();
+    // The Playwright card and the Playwright skill
+    await expect(page.getByRole('heading', { name: 'Playwright', exact: true })).toHaveCount(2);
     await expect(page.locator('#tech-status')).toHaveText('2 results');
     await expect(page).toHaveURL(/[?&]q=e2e/);
   });
@@ -40,8 +43,24 @@ test.describe('technologies', () => {
   test('search and suit filters combine', async ({ page }) => {
     await page.getByRole('searchbox', { name: 'Search technologies and skills' }).fill('test');
     await filters(page).getByRole('button', { name: /^Agent skills/ }).click();
-    await expect(cards(page)).toHaveCount(1);
-    await expect(page.getByRole('heading', { name: 'Testing', exact: true })).toBeVisible();
+    await expect(cards(page)).toHaveCount(2);
+    await expect(page.getByRole('heading', { name: 'Vitest', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Playwright', exact: true })).toBeVisible();
+  });
+
+  test('every card links its docs and shows how to install it', async ({ page }) => {
+    const astro = cards(page).filter({ has: page.getByRole('heading', { name: 'Astro', exact: true }) }).first();
+    await expect(astro.getByRole('link', { name: 'Docs: Astro' })).toHaveAttribute('href', 'https://docs.astro.build');
+    await expect(astro).toContainText('pnpm create astro@latest');
+
+    await page.getByRole('searchbox', { name: 'Search technologies and skills' }).fill('vercel');
+    const skill = cards(page);
+    await expect(skill).toHaveCount(1);
+    await expect(skill.getByRole('link', { name: 'Docs: React best practices skill' })).toHaveAttribute(
+      'href',
+      'https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices',
+    );
+    await expect(skill).toContainText('pnpm dlx skills add vercel-labs/agent-skills --skill vercel-react-best-practices');
   });
 
   test('shows a way forward when nothing matches', async ({ page }) => {
