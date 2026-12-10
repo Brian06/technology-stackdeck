@@ -74,8 +74,8 @@ test.describe('project stacks', () => {
     await expect(group.getByRole('button', { name: 'Manual guide' })).toHaveAttribute('aria-pressed', 'true');
     await expect(group.getByRole('button', { name: 'AI prompt' })).toHaveAttribute('aria-pressed', 'false');
     await expect(output(page)).toContainText('# 1. Install agent skills');
-    await expect(output(page)).toContainText('npx skills add astrolicious/agent-skills --skill astro');
-    await expect(output(page)).toContainText('npm create astro@latest my-site');
+    await expect(output(page)).toContainText('pnpm dlx skills add astrolicious/agent-skills --skill astro');
+    await expect(output(page)).toContainText('pnpm create astro@latest my-site');
     await expect(output(page)).toContainText('# Astro: https://docs.astro.build');
     await expect(page.getByRole('button', { name: 'Copy guide' })).toBeVisible();
   });

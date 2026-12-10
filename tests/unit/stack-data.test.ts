@@ -76,6 +76,11 @@ describe('technologies', () => {
     for (const name of ['pnpm', 'fnm']) expect(TECH.find((t) => t.name === name)?.category).toBe('Tooling');
   });
 
+  it('uses pnpm instead of npm or npx in every command', () => {
+    const cmds = [...TECH.map((t) => t.cmd), ...STACKS.flatMap((s) => s.tech.map((i) => i.cmd))];
+    for (const cmd of cmds) expect(cmd, cmd).not.toMatch(/\b(npm|npx)\b/);
+  });
+
   it('has at least one card in every category', () => {
     for (const c of CATEGORIES) {
       expect(TECH.some((t) => t.category === c), c).toBe(true);
@@ -86,16 +91,16 @@ describe('technologies', () => {
 describe('agent skills', () => {
   it('installs each skill by name with the skills CLI', () => {
     expect(skillCmd('vercel-react-best-practices')).toBe(
-      'npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices',
+      'pnpm dlx skills add vercel-labs/agent-skills --skill vercel-react-best-practices',
     );
-    for (const id of SKILL_IDS) expect(skillCmd(id)).toMatch(new RegExp(`^npx skills add [\\w.-]+/[\\w.-]+ --skill ${id}$`));
+    for (const id of SKILL_IDS) expect(skillCmd(id)).toMatch(new RegExp(`^pnpm dlx skills add [\\w.-]+/[\\w.-]+ --skill ${id}$`));
   });
 
   it('links each skill to its skills.sh page', () => {
     expect(skillDocs('modern-web-guidance')).toBe('https://skills.sh/googlechrome/modern-web-guidance/modern-web-guidance');
   });
 
-  it('gives each skill card its npx command and skills.sh page', () => {
+  it('gives each skill card its pnpm command and skills.sh page', () => {
     for (const id of SKILL_IDS) {
       const card = TECH.find((t) => t.name === SKILLS[id].name);
       expect(card).toMatchObject({ cmd: skillCmd(id), docs: skillDocs(id) });

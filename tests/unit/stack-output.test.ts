@@ -77,7 +77,7 @@ describe('buildStackOutput: AI prompt', () => {
       Before writing code, load these skills: Astro skill, SEO audit skill, Core Web Vitals skill, Tailwind design system skill, Frontend design skill.
 
       Steps:
-      1. Scaffold the project and install everything above.
+      1. Scaffold the project with pnpm and install everything above.
       2. Enable TypeScript strict mode and set up lint + format.
       3. Add light and dark theme tokens.
       4. Skip tests for now.
@@ -104,9 +104,9 @@ describe('buildStackOutput: manual guide', () => {
     const out = buildStackOutput(dyn, select(['React + Vite', 'Zustand'], ['vitest']), 'guide');
     expect(out).toBe(
       [
-        '# 1. Install agent skills\nnpx skills add antfu/skills --skill vitest',
-        '# 2. Scaffold & install\nnpm create vite@latest my-app -- --template react-ts\nnpm i zustand',
-        '# 3. Run it\nnpm run dev',
+        '# 1. Install agent skills\npnpm dlx skills add antfu/skills --skill vitest',
+        '# 2. Scaffold & install\npnpm create vite@latest my-app --template react-ts\npnpm add zustand',
+        '# 3. Run it\npnpm dev',
         '# Docs\n# React + Vite: https://vite.dev/guide/\n# Zustand: https://zustand.docs.pmnd.rs/',
       ].join('\n\n'),
     );
@@ -115,7 +115,7 @@ describe('buildStackOutput: manual guide', () => {
   it('renumbers the steps when no skill is selected', () => {
     const out = buildStackOutput(dyn, select(['Zustand'], []), 'guide');
     expect(out).not.toContain('Install agent skills');
-    expect(out).toMatch(/^# 1\. Scaffold & install\nnpm i zustand\n\n# 2\. Run it\nnpm run dev\n\n# Docs\n/);
+    expect(out).toMatch(/^# 1\. Scaffold & install\npnpm add zustand\n\n# 2\. Run it\npnpm dev\n\n# Docs\n/);
   });
 
   it('installs every selected skill with the skills CLI', () => {

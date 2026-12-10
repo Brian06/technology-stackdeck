@@ -25,7 +25,7 @@ describe('Card', () => {
     const html = await container.renderToString(Card, { props: { tech: tech('Astro') } });
     expect(html).toMatch(/data-suit="framework"/);
     expect(text(html)).toContain('Astro Framework');
-    expect(text(html)).toContain('npm create astro@latest');
+    expect(text(html)).toContain('pnpm create astro@latest');
   });
 
   it('joins two paired skills with "and"', async () => {
@@ -73,7 +73,7 @@ describe('Card', () => {
     const html = await container.renderToString(Card, { props: { tech: tech('React best practices skill') } });
     expect(html).toContain('href="https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices"');
     expect(html).toContain('aria-label="Docs: React best practices skill"');
-    expect(text(html)).toContain('npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices');
+    expect(text(html)).toContain('pnpm dlx skills add vercel-labs/agent-skills --skill vercel-react-best-practices');
   });
 
   it('prints the name down the edge only on the face variant', async () => {

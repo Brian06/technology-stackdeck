@@ -26,8 +26,8 @@ Every placeholder lives in **`src/site.config.ts`**: production URL, name, GitHu
 Content (technologies, stacks, study list, tools, `.zshrc`) is typed data in **`src/data/stack.ts`**.
 
 - **Technologies:** each card has a `docs` link, an install `cmd` and an optional `logo` (a `LogoId`). Logos come from [Simple Icons](https://simpleicons.org) (CC0) and are mapped in `Logo.astro`. They are resolved at build time, so no icon data reaches the browser. They print in the card's suit ink, not in brand colors. Brands Simple Icons doesn't carry (Motion, Zustand, Playwright, fnm) show their suit glyph.
-- **Agent skills:** add a skill to `SKILL_IDS` and `SKILLS`, using its installed name as the id and its GitHub `owner/repo` as `source`. The install command (`npx skills add <source> --skill <id>`) and the docs link (its [skills.sh](https://skills.sh) page) are derived from those. Every skill card shares one emblem.
-- **Stacks:** each item gets its docs link from the matching card, or from `EXTRA_DOCS` for items that aren't cards. The prompt lists the docs. The manual guide installs the skills with `npx skills add`, and its docs block is commented out so it still pastes into a shell. Only offer a skill in a stack that uses its framework: no React skill on the Astro stack.
+- **Agent skills:** add a skill to `SKILL_IDS` and `SKILLS`, using its installed name as the id and its GitHub `owner/repo` as `source`. The install command (`pnpm dlx skills add <source> --skill <id>`) and the docs link (its [skills.sh](https://skills.sh) page) are derived from those. Every skill card shares one emblem.
+- **Stacks:** each item gets its docs link from the matching card, or from `EXTRA_DOCS` for items that aren't cards. The prompt lists the docs. The manual guide installs the skills with `pnpm dlx skills add`, and its docs block is commented out so it still pastes into a shell. Only offer a skill in a stack that uses its framework: no React skill on the Astro stack.
 
 ## Structure
 
@@ -60,7 +60,7 @@ Unit tests live in `tests/unit/` and run with Vitest through Astro's Vite config
 
 - `stack-output.test.ts`: the AI prompt and install-guide generator
 - `storage.test.ts`: localStorage helpers, including blocked or missing storage
-- `stack-data.test.ts`: content integrity (unique names, valid skill ids, docs links, logos, npx commands, skills per stack, suit mapping)
+- `stack-data.test.ts`: content integrity (unique names, valid skill ids, docs links, logos, pnpm commands, skills per stack, suit mapping)
 - `components.test.ts`: `Card` (logo, skill emblem, docs link) and `Header` rendering
 - `robots.test.ts`: the `robots.txt` endpoint
 - `pages.test.ts`: every page, the layout, page header and footer, rendered on the server

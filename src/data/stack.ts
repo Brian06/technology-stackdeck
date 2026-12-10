@@ -4,7 +4,7 @@ import { SITE } from '../site.config';
 // Agent skills
 // ---------------------------------------------------------------------------
 
-/** Ids are the skill names, as installed by `npx skills add`. */
+/** Ids are the skill names, as installed by `pnpm dlx skills add`. */
 export const SKILL_IDS = [
   'astro',
   'seo-audit',
@@ -58,7 +58,7 @@ export const SKILLS: Record<SkillId, Skill> = {
 };
 
 /** One-line install with the skills CLI (https://skills.sh) */
-export const skillCmd = (id: SkillId): string => `npx skills add ${SKILLS[id].source} --skill ${id}`;
+export const skillCmd = (id: SkillId): string => `pnpm dlx skills add ${SKILLS[id].source} --skill ${id}`;
 
 /** The skill's page on skills.sh: what it does, its source and its install command */
 export const skillDocs = (id: SkillId): string => `https://skills.sh/${SKILLS[id].source.toLowerCase()}/${id}`;
@@ -110,20 +110,20 @@ export interface Tech {
 }
 
 const CORE_TECH: readonly Tech[] = [
-  { name: 'Astro', category: 'Framework', tags: 'seo ssg content static islands', skills: ['astro', 'seo-audit'], bestFor: 'content sites, blogs, docs and landing pages. Ships zero JS by default, so pages are fast and crawlable.', cmd: 'npm create astro@latest', docs: 'https://docs.astro.build', logo: 'astro' },
-  { name: 'Next.js', category: 'Framework', tags: 'seo ssr react server', skills: ['vercel-react-best-practices', 'seo-audit'], bestFor: 'apps that need SEO and live data: SSR, static regeneration and Server Components.', cmd: 'npx create-next-app@latest', docs: 'https://nextjs.org/docs', logo: 'nextjs' },
-  { name: 'React + Vite', category: 'Framework', tags: 'spa react client dynamic', skills: ['vercel-react-best-practices'], bestFor: 'highly interactive SPAs and dashboards that don’t need server rendering.', cmd: 'npm create vite@latest', docs: 'https://vite.dev/guide/', logo: 'react' },
-  { name: 'Tailwind CSS', category: 'Styling', tags: 'css styling design tokens', skills: ['tailwind-design-system'], bestFor: 'fast, consistent styling with design tokens right in your markup.', cmd: 'npm i tailwindcss', docs: 'https://tailwindcss.com/docs', logo: 'tailwindcss' },
-  { name: 'shadcn/ui', category: 'Styling', tags: 'ui components accessible radix', skills: ['frontend-design', 'accessibility'], bestFor: 'accessible components you copy into the repo and fully own.', cmd: 'npx shadcn@latest init', docs: 'https://ui.shadcn.com/docs', logo: 'shadcnui' },
-  { name: 'Motion', category: 'Styling', tags: 'animation ui', skills: ['frontend-design'], bestFor: 'declarative animations, layout transitions and gestures in React.', cmd: 'npm i motion', docs: 'https://motion.dev/docs' },
-  { name: 'Zustand', category: 'State', tags: 'state store global client', skills: ['vercel-react-best-practices'], bestFor: 'small global client state with no providers or boilerplate.', cmd: 'npm i zustand', docs: 'https://zustand.docs.pmnd.rs/' },
-  { name: 'TanStack Query', category: 'State', tags: 'state data fetching cache server api', skills: ['vercel-react-best-practices'], bestFor: 'server state: caching, refetching and pagination for API data.', cmd: 'npm i @tanstack/react-query', docs: 'https://tanstack.com/query/latest/docs/framework/react/overview', logo: 'tanstack' },
-  { name: 'Zod', category: 'Tooling', tags: 'validation schema forms types', skills: ['typescript-advanced-types'], bestFor: 'typed schemas for forms, env vars and API responses.', cmd: 'npm i zod', docs: 'https://zod.dev', logo: 'zod' },
-  { name: 'Biome', category: 'Tooling', tags: 'lint format linter formatter', skills: [], bestFor: 'one fast formatter and linter instead of ESLint + Prettier.', cmd: 'npm i -D @biomejs/biome', docs: 'https://biomejs.dev/guides/getting-started/', logo: 'biome' },
-  { name: 'pnpm', category: 'Tooling', tags: 'package manager npm install node', skills: [], bestFor: 'fast, disk-efficient installs with a strict node_modules and built-in workspaces.', cmd: 'npm i -g pnpm', docs: 'https://pnpm.io/installation', logo: 'pnpm' },
+  { name: 'Astro', category: 'Framework', tags: 'seo ssg content static islands', skills: ['astro', 'seo-audit'], bestFor: 'content sites, blogs, docs and landing pages. Ships zero JS by default, so pages are fast and crawlable.', cmd: 'pnpm create astro@latest', docs: 'https://docs.astro.build', logo: 'astro' },
+  { name: 'Next.js', category: 'Framework', tags: 'seo ssr react server', skills: ['vercel-react-best-practices', 'seo-audit'], bestFor: 'apps that need SEO and live data: SSR, static regeneration and Server Components.', cmd: 'pnpm create next-app@latest', docs: 'https://nextjs.org/docs', logo: 'nextjs' },
+  { name: 'React + Vite', category: 'Framework', tags: 'spa react client dynamic', skills: ['vercel-react-best-practices'], bestFor: 'highly interactive SPAs and dashboards that don’t need server rendering.', cmd: 'pnpm create vite@latest', docs: 'https://vite.dev/guide/', logo: 'react' },
+  { name: 'Tailwind CSS', category: 'Styling', tags: 'css styling design tokens', skills: ['tailwind-design-system'], bestFor: 'fast, consistent styling with design tokens right in your markup.', cmd: 'pnpm add tailwindcss', docs: 'https://tailwindcss.com/docs', logo: 'tailwindcss' },
+  { name: 'shadcn/ui', category: 'Styling', tags: 'ui components accessible radix', skills: ['frontend-design', 'accessibility'], bestFor: 'accessible components you copy into the repo and fully own.', cmd: 'pnpm dlx shadcn@latest init', docs: 'https://ui.shadcn.com/docs', logo: 'shadcnui' },
+  { name: 'Motion', category: 'Styling', tags: 'animation ui', skills: ['frontend-design'], bestFor: 'declarative animations, layout transitions and gestures in React.', cmd: 'pnpm add motion', docs: 'https://motion.dev/docs' },
+  { name: 'Zustand', category: 'State', tags: 'state store global client', skills: ['vercel-react-best-practices'], bestFor: 'small global client state with no providers or boilerplate.', cmd: 'pnpm add zustand', docs: 'https://zustand.docs.pmnd.rs/' },
+  { name: 'TanStack Query', category: 'State', tags: 'state data fetching cache server api', skills: ['vercel-react-best-practices'], bestFor: 'server state: caching, refetching and pagination for API data.', cmd: 'pnpm add @tanstack/react-query', docs: 'https://tanstack.com/query/latest/docs/framework/react/overview', logo: 'tanstack' },
+  { name: 'Zod', category: 'Tooling', tags: 'validation schema forms types', skills: ['typescript-advanced-types'], bestFor: 'typed schemas for forms, env vars and API responses.', cmd: 'pnpm add zod', docs: 'https://zod.dev', logo: 'zod' },
+  { name: 'Biome', category: 'Tooling', tags: 'lint format linter formatter', skills: [], bestFor: 'one fast formatter and linter instead of ESLint + Prettier.', cmd: 'pnpm add -D @biomejs/biome', docs: 'https://biomejs.dev/guides/getting-started/', logo: 'biome' },
+  { name: 'pnpm', category: 'Tooling', tags: 'package manager npm install node', skills: [], bestFor: 'fast, disk-efficient installs with a strict node_modules and built-in workspaces.', cmd: 'curl -fsSL https://get.pnpm.io/install.sh | sh -', docs: 'https://pnpm.io/installation', logo: 'pnpm' },
   { name: 'fnm', category: 'Tooling', tags: 'node version manager nvm', skills: [], bestFor: 'switching Node versions per project automatically, from .nvmrc or .node-version.', cmd: 'curl -fsSL https://fnm.vercel.app/install | bash', docs: 'https://github.com/Schniz/fnm' },
-  { name: 'Vitest', category: 'Testing', tags: 'test testing unit component', skills: ['vitest'], bestFor: 'unit and component tests. Vite-native, fast, Jest-compatible API.', cmd: 'npm i -D vitest', docs: 'https://vitest.dev/guide/', logo: 'vitest' },
-  { name: 'Playwright', category: 'Testing', tags: 'test testing e2e browser end-to-end', skills: ['playwright-best-practices'], bestFor: 'end-to-end tests across Chromium, Firefox and WebKit, plus visual diffs.', cmd: 'npm init playwright@latest', docs: 'https://playwright.dev/docs/intro' },
+  { name: 'Vitest', category: 'Testing', tags: 'test testing unit component', skills: ['vitest'], bestFor: 'unit and component tests. Vite-native, fast, Jest-compatible API.', cmd: 'pnpm add -D vitest', docs: 'https://vitest.dev/guide/', logo: 'vitest' },
+  { name: 'Playwright', category: 'Testing', tags: 'test testing e2e browser end-to-end', skills: ['playwright-best-practices'], bestFor: 'end-to-end tests across Chromium, Firefox and WebKit, plus visual diffs.', cmd: 'pnpm create playwright@latest', docs: 'https://playwright.dev/docs/intro' },
 ];
 
 export const TECH: readonly Tech[] = [
@@ -194,14 +194,14 @@ export const STACKS: readonly Stack[] = [
     tagline: 'Astro, Tailwind, shadcn/ui',
     goal: 'Static-first content site that ranks: meta tags, Open Graph, sitemap, JSON-LD and near-zero JS.',
     tech: [
-      item('Astro', 'framework', 'npm create astro@latest my-site'),
-      item('React islands', 'integration', 'npx astro add react'),
-      item('Tailwind CSS', 'styling', 'npx astro add tailwind'),
-      item('shadcn/ui', 'ui', 'npx shadcn@latest init'),
-      item('@astrojs/sitemap', 'seo', 'npx astro add sitemap'),
-      item('Vitest', 'testing', 'npm i -D vitest', false),
-      item('Playwright', 'testing', 'npm init playwright@latest', false),
-      item('Biome', 'tooling', 'npm i -D @biomejs/biome && npx biome init'),
+      item('Astro', 'framework', 'pnpm create astro@latest my-site'),
+      item('React islands', 'integration', 'pnpm astro add react'),
+      item('Tailwind CSS', 'styling', 'pnpm astro add tailwind'),
+      item('shadcn/ui', 'ui', 'pnpm dlx shadcn@latest init'),
+      item('@astrojs/sitemap', 'seo', 'pnpm astro add sitemap'),
+      item('Vitest', 'testing', 'pnpm add -D vitest', false),
+      item('Playwright', 'testing', 'pnpm create playwright@latest', false),
+      item('Biome', 'tooling', 'pnpm add -D @biomejs/biome && pnpm biome init'),
     ],
     skills: skills(
       ['astro', 'seo-audit', 'core-web-vitals', 'tailwind-design-system', 'frontend-design'],
@@ -214,15 +214,15 @@ export const STACKS: readonly Stack[] = [
     tagline: 'React, Zustand, TanStack Query',
     goal: 'Client-rendered app with rich interactivity, global state and cached API data.',
     tech: [
-      item('React + Vite', 'framework', 'npm create vite@latest my-app -- --template react-ts'),
-      item('Tailwind CSS', 'styling', 'npm i tailwindcss @tailwindcss/vite'),
-      item('shadcn/ui', 'ui', 'npx shadcn@latest init'),
-      item('Zustand', 'state', 'npm i zustand'),
-      item('TanStack Query', 'data', 'npm i @tanstack/react-query'),
-      item('Zod', 'validation', 'npm i zod'),
-      item('Motion', 'animation', 'npm i motion', false),
-      item('Vitest', 'testing', 'npm i -D vitest'),
-      item('Playwright', 'testing', 'npm init playwright@latest', false),
+      item('React + Vite', 'framework', 'pnpm create vite@latest my-app --template react-ts'),
+      item('Tailwind CSS', 'styling', 'pnpm add tailwindcss @tailwindcss/vite'),
+      item('shadcn/ui', 'ui', 'pnpm dlx shadcn@latest init'),
+      item('Zustand', 'state', 'pnpm add zustand'),
+      item('TanStack Query', 'data', 'pnpm add @tanstack/react-query'),
+      item('Zod', 'validation', 'pnpm add zod'),
+      item('Motion', 'animation', 'pnpm add motion', false),
+      item('Vitest', 'testing', 'pnpm add -D vitest'),
+      item('Playwright', 'testing', 'pnpm create playwright@latest', false),
     ],
     skills: skills(
       ['vercel-react-best-practices', 'tailwind-design-system', 'frontend-design', 'typescript-advanced-types', 'vitest'],
@@ -235,13 +235,13 @@ export const STACKS: readonly Stack[] = [
     tagline: 'Next.js, Tailwind, shadcn/ui',
     goal: 'Server-rendered React app with live data that still ranks: Metadata API, sitemap.ts, streaming.',
     tech: [
-      item('Next.js', 'framework', 'npx create-next-app@latest my-app --ts --tailwind --app'),
-      item('shadcn/ui', 'ui', 'npx shadcn@latest init'),
-      item('Zustand', 'state', 'npm i zustand'),
-      item('Zod', 'validation', 'npm i zod'),
-      item('TanStack Query', 'data', 'npm i @tanstack/react-query', false),
-      item('Vitest', 'testing', 'npm i -D vitest'),
-      item('Playwright', 'testing', 'npm init playwright@latest'),
+      item('Next.js', 'framework', 'pnpm create next-app@latest my-app --ts --tailwind --app'),
+      item('shadcn/ui', 'ui', 'pnpm dlx shadcn@latest init'),
+      item('Zustand', 'state', 'pnpm add zustand'),
+      item('Zod', 'validation', 'pnpm add zod'),
+      item('TanStack Query', 'data', 'pnpm add @tanstack/react-query', false),
+      item('Vitest', 'testing', 'pnpm add -D vitest'),
+      item('Playwright', 'testing', 'pnpm create playwright@latest'),
     ],
     skills: skills(
       ['vercel-react-best-practices', 'seo-audit', 'core-web-vitals', 'tailwind-design-system', 'vitest', 'playwright-best-practices'],

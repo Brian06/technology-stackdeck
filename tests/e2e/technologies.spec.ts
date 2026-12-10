@@ -51,7 +51,7 @@ test.describe('technologies', () => {
   test('every card links its docs and shows how to install it', async ({ page }) => {
     const astro = cards(page).filter({ has: page.getByRole('heading', { name: 'Astro', exact: true }) }).first();
     await expect(astro.getByRole('link', { name: 'Docs: Astro' })).toHaveAttribute('href', 'https://docs.astro.build');
-    await expect(astro).toContainText('npm create astro@latest');
+    await expect(astro).toContainText('pnpm create astro@latest');
 
     await page.getByRole('searchbox', { name: 'Search technologies and skills' }).fill('vercel');
     const skill = cards(page);
@@ -60,7 +60,7 @@ test.describe('technologies', () => {
       'href',
       'https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices',
     );
-    await expect(skill).toContainText('npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices');
+    await expect(skill).toContainText('pnpm dlx skills add vercel-labs/agent-skills --skill vercel-react-best-practices');
   });
 
   test('shows a way forward when nothing matches', async ({ page }) => {

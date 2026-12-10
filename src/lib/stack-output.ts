@@ -38,7 +38,7 @@ export function buildStackOutput(stack: Stack, sel: Selection, mode: OutputMode)
     lines.push(
       '',
       'Steps:',
-      '1. Scaffold the project and install everything above.',
+      '1. Scaffold the project with pnpm and install everything above.',
       '2. Enable TypeScript strict mode and set up lint + format.',
       '3. Add light and dark theme tokens.',
       `4. ${hasTest ? 'Add one example test per test tool and an npm script for each.' : 'Skip tests for now.'}`,
@@ -52,7 +52,7 @@ export function buildStackOutput(stack: Stack, sel: Selection, mode: OutputMode)
   const blocks: string[] = [];
   if (skillIds.length) blocks.push(`# ${step++}. Install agent skills\n${skillIds.map(skillCmd).join('\n')}`);
   blocks.push(`# ${step++}. Scaffold & install\n${tech.map((t) => t.cmd).join('\n')}`);
-  blocks.push(`# ${step}. Run it\nnpm run dev`);
+  blocks.push(`# ${step}. Run it\npnpm dev`);
   // Commented out, so the whole guide still pastes into a shell.
   if (tech.length) blocks.push(`# Docs\n${tech.map((t) => `# ${t.name}: ${t.docs}`).join('\n')}`);
   return blocks.join('\n\n');
